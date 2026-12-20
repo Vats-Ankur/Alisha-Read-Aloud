@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Downloaded at first run; never committed
+models/
+# Generated listening clips
+samples/
+logs/
+# Build output (rebuild with the scripts in tools/)
+build/
+dist/
+*.spec

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "ALISHA Read-a-Loud",
+  "short_name": "Alisha",
+  "version": "0.2.0",
+  "description": "Right-click selected text and choose \"Alisha dictate\" to hear it in a natural voice. Works with the free ALISHA Read-a-Loud app; all speech is made offline on your PC.",
+  "permissions": ["contextMenus", "scripting", "activeTab", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": {
+    "default_title": "ALISHA Read-a-Loud",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

@@ -1,0 +1,88 @@
+# ALISHA Read-a-Loud
+
+Select text anywhere in Windows and hear it read aloud in a natural, human-sounding voice.
+Everything runs **offline on your PC**, using the open [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice model.
+There is no cloud service, no account and no API key.
+
+## Ways to use it
+
+| Where | How |
+|---|---|
+| Any app | Select text, then click the purple **🔊 Alisha** button that appears, or press **Ctrl+Alt+A** |
+| Chrome, Edge, Brave, Firefox | Right-click selected text and choose **Alisha dictate**, or **Alisha: read this page** |
+| File Explorer | Right-click a `.txt`, `.md`, `.docx` or `.pdf` file and choose **Alisha dictate** (Windows 11: under *Show more options*) |
+| Word and classic Outlook (desktop) | Right-click text and choose **Alisha dictate**, or use the **Alisha** group on the ribbon |
+| Word on the web and new Outlook | Office web add-in: a **Read aloud** button, plus **Alisha dictate** on Word's right-click menu |
+| Tray icon | Read the clipboard, read a file, pause, stop, settings |
+
+The mini player shows the sentence being read, with pause, next sentence, stop and speed controls.
+
+### Features
+
+- **Human-like reading.** Alisha pauses naturally at commas, full stops, questions, bullets, headings and paragraphs. It also repairs text copied from PDFs: lines broken mid-sentence and words split with a hyphen.
+- **17 voices** (American, British and Hindi-accented English). The default is `af_heart`.
+- **Smart punctuation (optional).** A local [Ollama](https://ollama.com) model adds missing punctuation to text that has none. If the model changes any word, the original text is read instead.
+- **Privacy.** Text never leaves your PC. Alisha's logs record text lengths, never the text itself.
+
+## How the pieces connect
+
+```
+ browser extension ─┐
+ Office add-ins ────┼─ HTTP, 127.0.0.1:47821 ──► Alisha app ──► Kokoro (ONNX) ──► speakers
+ Explorer menu ─────┘         (local bridge)         │
+ selection / hotkey ─────────────────────────────────┘   optional: Ollama (smart punctuation)
+```
+
+The local bridge listens only on 127.0.0.1. It refuses requests that come from web pages, so a website you visit cannot make Alisha speak. It accepts requests from browser extensions, from local programs and from the Office add-in host you configure.
+
+## Developer setup
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe tools\download_models.py        # Kokoro model + voices, checksum-verified
+.venv\Scripts\pythonw.exe run_alisha.pyw                 # start the tray app
+.venv\Scripts\python.exe -m pytest -q tests              # run the tests
+```
+
+### Building the parts
+
+| Part | Command | Output |
+|---|---|---|
+| Browser extension | `python tools\build_extension.py` | `dist\extension-chromium`, `dist\extension-firefox` (+ zip files for the stores) |
+| Word/Outlook desktop add-in | `tools\build_office_desktop.ps1` | `dist\office-desktop\AlishaOfficeAddin.dll` (built with the C# compiler included in Windows) |
+| Office web add-in | `python tools\build_office_web.py --base-url https://<host>/office-addin` | `dist\office-web` (host it over HTTPS, e.g. GitHub Pages) |
+| Windows app | `tools\build_exe.ps1` | `dist\Alisha\Alisha.exe` with all of the above beside it |
+| Installer | `ISCC.exe installer\alisha.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) | `dist\ALISHA-Read-a-Loud-Setup-<version>.exe` |
+
+### Installing the parts on your PC (from source)
+
+- **File Explorer menu and Word/Outlook add-in:** run `tools\register_windows.ps1`. Add `-Autostart` to start Alisha when you sign in, or `-Unregister` to remove everything. No administrator rights are needed. Close Word and Outlook first.
+- **Chrome, Edge or Brave:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked**, and choose `dist\extension-chromium`.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose `dist\extension-firefox\manifest.json`. For a permanent install, the extension must be signed through addons.mozilla.org.
+- **Office web add-in:** host `dist\office-web` over HTTPS, then sideload `manifest.word.xml` (Word: *Insert > Add-ins > My Add-ins > Upload*) and `manifest.outlook.xml` (Outlook: *Get Add-ins > My add-ins > Add a custom add-in*). Enter the host's origin under Alisha **Settings > Office web add-in host**.
+
+### Notes
+
+- **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. On the CPU, speech is made about 7× faster than real time.
+- **Code signing:** Windows Smart App Control blocks unsigned programs. Sign `Alisha.exe`, `AlishaOfficeAddin.dll` and the installer before publishing a release.
+
+## Project layout
+
+| Path | What it does |
+|---|---|
+| `alisha/text_prep.py` | Text cleanup and sentence splitting with natural pauses |
+| `alisha/engine.py` | Kokoro engine (GPU when it works, CPU otherwise) |
+| `alisha/reader.py` | Prepares speech ahead while playing; pause, skip, stop, speed |
+| `alisha/app.py` | Tray app: reading flow, settings, first-run model download |
+| `alisha/ui.py`, `alisha/settings_ui.py` | Floating button, mini player, selection watcher, settings window |
+| `alisha/bridge.py`, `alisha/client.py` | Local bridge for the extension and add-ins, and its command-line client |
+| `alisha/winapi.py` | Selection grab with clipboard restore, global hotkey, window and mouse helpers |
+| `alisha/files.py` | Text from .txt, .md, .docx and .pdf files |
+| `alisha/smart_punct.py` | Optional Ollama smart punctuation |
+| `alisha/models.py` | Model download from a pinned Hugging Face revision with checksum checks |
+| `browser-extension/` | Chromium and Firefox extension (Manifest V3) |
+| `office-addin/desktop/` | Word/Outlook COM add-in (C#) |
+| `office-addin/web/` | Office web add-in (Word and Outlook) |
+| `installer/alisha.iss` | Inno Setup installer |
+| `tools/` | Build, download, icon, sample and registration scripts |
