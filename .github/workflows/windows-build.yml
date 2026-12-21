@@ -59,7 +59,7 @@ jobs:
           .venv\Scripts\python.exe -m pip install -r requirements-lock.txt
       - name: Tests
         # The clipboard round-trip test needs an interactive desktop, which CI runners lack.
-        run: .venv\Scripts\python.exe -m pytest -q -k "not clipboard"
+        run: .venv\Scripts\python.exe -m pytest -q tests -k "not clipboard"
 
       - name: Build the app folder (PyInstaller), add-ins and extensions
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_exe.ps1
