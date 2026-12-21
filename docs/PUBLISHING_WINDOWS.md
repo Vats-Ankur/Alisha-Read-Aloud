@@ -23,7 +23,7 @@ Alisha stays free and open source: signing only proves who published the files. 
 | Trigger | Result |
 |---|---|
 | Push to `main`, pull request | Tests, then an **unsigned** build as a downloadable artifact |
-| Tag `v*` (for example `v0.2.1`) | The same build, **signed**, plus `SHA256SUMS.txt` and a **draft** GitHub Release |
+| Tag `v*` (for example `v0.2.2`) | The same build, **signed**, plus `SHA256SUMS.txt` and a **draft** GitHub Release |
 
 On a tag it signs, in order:
 1. `Alisha_Read_Aloud.exe`, `AlishaOfficeAddin.dll` and every other `.exe`, `.dll` or `.pyd` in the
@@ -65,18 +65,61 @@ app registration need to learn about this repository:
 Nothing else changes in Azure: the app registration already has the
 **Artifact Signing Certificate Profile Signer** role on the signing account.
 
-### If the Azure signing account isn't set up yet
+### If the Azure signing account isn't set up yet (Basic plan, from scratch)
 
-Follow *Step B* of DocuVoice's `docs/PUBLISHING_WINDOWS.md` (Azure account, `Microsoft.CodeSigning`
-provider, signing account, identity validation, Public Trust certificate profile, app registration
-with the signer role). The identity check takes 1–30 business days. One account and one monthly
-plan signs both apps. Then do the three steps above.
+One signing account on the **Basic** plan (about US$9.99 a month, 5,000 signatures, one
+certificate profile; confirm on the [pricing page](https://azure.microsoft.com/pricing/details/artifact-signing/))
+signs both Alisha and DocuVoice. Individuals must live in the **USA or Canada**. Billing starts
+when the signing account is created (step 4), not when you first sign. The identity check takes
+1–30 business days.
+
+1. **Azure subscription.** Sign up at https://azure.microsoft.com with your personal Microsoft
+   account and choose **Pay-as-you-go**. The billing account type must be **Individual**, and the
+   legal name and address must match your government ID exactly: that name is what Windows shows as
+   the publisher.
+2. **Budget alert (recommended).** Portal → *Cost Management* → *Budgets* → **Add**: monthly,
+   US$15, email alert at 80%. It warns you if anything costs more than the Basic plan.
+3. **Register the provider.** Portal → *Subscriptions* → your subscription → *Resource providers* →
+   search `Microsoft.CodeSigning` → **Register**. Wait until it says *Registered*.
+4. **Create the signing account.** Portal → search **Artifact Signing Accounts** → **Create**:
+   - Resource group: **Create new**, for example `rg-codesigning`
+   - Account name: 3–24 letters and digits, for example `vatsankursigning`
+   - Region: **East US** (endpoint `https://eus.codesigning.azure.net/`). Write the endpoint down.
+   - Pricing tier: **Basic**
+   - **Review + create** → **Create**.
+5. **Give yourself the verifier role.** Signing account → *Access control (IAM)* → **Add role
+   assignment** → **Artifact Signing Identity Verifier** → *Members*: yourself → **Review + assign**.
+6. **Verify your identity.** Signing account → *Identity validations* → set the dropdown to
+   **Individual** → **New identity** → **Public**. Fill in your legal name and address exactly as on
+   your ID, then follow the emailed link: it uses the **Microsoft Authenticator** app and a photo of
+   your passport, driving licence or ID card plus a selfie. Wait until the status is **Completed**.
+7. **Create the certificate profile.** Signing account → *Certificate profiles* → **Create** →
+   **Public Trust** → name it, for example `vatsankur-public` → select your verified identity →
+   **Create**. Write the profile name down.
+8. **Let GitHub sign without a password (OIDC).** Portal → *Microsoft Entra ID* → *App
+   registrations* → **New registration** → name `vats-ankur-github-signing` → **Register**. Write
+   down the **Application (client) ID** and **Directory (tenant) ID** from its *Overview*.
+9. **Allow that app to sign.** Signing account → *Access control (IAM)* → **Add role assignment** →
+   **Artifact Signing Certificate Profile Signer** → *Members*: *User, group, or service principal*
+   → `vats-ankur-github-signing` → **Review + assign**.
+10. **Connect each repository:** do the three steps under *If your Azure signing account is already
+    working for DocuVoice* above, once for `Alisha-Read-Aloud` and once for `DocuVoice`
+    (one federated credential per repository, both with environment `release`, on the same app
+    registration). The subscription ID is on the portal's *Subscriptions* page.
+
+When it's all in place, push a new version tag; the build log's *Verify signatures* step prints your
+name as the certificate subject.
 
 ## Making a signed release
 
+`v0.2.1` is published as an unsigned preview, so the first signed release is `v0.2.2`. Raise the
+version first in `alisha/__init__.py`, `installer/alisha.iss`, `browser-extension/manifest.base.json`
+and the add-in's `AssemblyVersion`, and add `docs/releases/v0.2.2.md` (the release notes the
+workflow uses).
+
 ```powershell
-git tag v0.2.1
-git push origin v0.2.1
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
 Approve the run in *Actions* if the `release` environment asks for it. When it finishes, the draft
@@ -90,7 +133,7 @@ release under *Releases* holds:
 | `alisha-extension-*.zip` | Browser extensions (Chromium and Firefox) |
 | `SHA256SUMS.txt` | Checksums of all of the above |
 
-Check a download with `Get-AuthenticodeSignature .\Alisha-Read-Aloud-Setup-0.2.1.exe`: it should
+Check a download with `Get-AuthenticodeSignature .\Alisha-Read-Aloud-Setup-0.2.2.exe`: it should
 say `Valid` and show your name. Publish the draft when you're happy with it.
 
 ## Using the signed add-in on the development PC
