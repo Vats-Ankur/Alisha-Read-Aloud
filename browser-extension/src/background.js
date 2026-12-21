@@ -1,4 +1,4 @@
-// ALISHA Read-a-Loud browser extension: adds "Alisha dictate" to the right-click menu
+// ALISHA Read-a-Loud browser extension: adds "ALISHA Read-a-Loud" to the right-click menu
 // and sends the selected text to the Alisha app running on this PC (127.0.0.1 only).
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -74,7 +74,7 @@ async function speak(tab, text, source) {
 
 function createMenus() {
   api.contextMenus.removeAll(() => {
-    api.contextMenus.create({ id: "alisha-selection", title: "Alisha dictate", contexts: ["selection"] });
+    api.contextMenus.create({ id: "alisha-selection", title: "ALISHA Read-a-Loud", contexts: ["selection"] });
     api.contextMenus.create({ id: "alisha-page", title: "Alisha: read this page", contexts: ["page"] });
     api.contextMenus.create({ id: "alisha-stop", title: "Alisha: stop reading", contexts: ["page", "selection"] });
   });

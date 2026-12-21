@@ -34,9 +34,9 @@ It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
 | Where | How |
 |---|---|
 | Any app | A floating "Alisha" button appears beside selected text, plus a global hotkey and the tray-icon menu |
-| Chrome, Edge, Brave | Right-click menu entry "Alisha dictate", from one Chromium extension |
+| Chrome, Edge, Brave | Right-click menu entry "ALISHA Read-a-Loud", from one Chromium extension |
 | Firefox | Right-click menu entry, from a separate Firefox build of the extension (signed by Mozilla) |
-| File Explorer | Right-click menu entry "Alisha dictate" on .txt, .md, .docx and .pdf files (Windows 11: under "Show more options") |
+| File Explorer | Right-click menu entry "ALISHA Read-a-Loud" on .txt, .md, .docx and .pdf files (Windows 11: under "Show more options") |
 | Word and classic Outlook (desktop) | COM add-in in C# (built with the compiler included in Windows). Word: right-click entry on text menus and a ribbon group. Outlook: right-click entry on the message list and ribbon buttons |
 | Word on the web and new Outlook | Office web add-in (Word: right-click entry; Outlook: ribbon button only) |
 

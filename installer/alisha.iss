@@ -32,7 +32,7 @@ CloseApplications=yes
 
 [Tasks]
 Name: "autostart"; Description: "Start Alisha when I sign in to Windows"; Flags: checkedonce
-Name: "explorer"; Description: "Add ""Alisha dictate"" to the File Explorer menu and the Word/Outlook add-in"; Flags: checkedonce
+Name: "explorer"; Description: "Add ""ALISHA Read-a-Loud"" to the File Explorer menu and the Word/Outlook add-in"; Flags: checkedonce
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]

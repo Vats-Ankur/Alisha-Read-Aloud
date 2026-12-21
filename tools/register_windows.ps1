@@ -1,8 +1,8 @@
 <#
 Register ALISHA Read-a-Loud with Windows for the current user (no administrator rights needed):
-  * File Explorer: right-click a .txt, .md, .docx or .pdf file > "Alisha dictate"
+  * File Explorer: right-click a .txt, .md, .docx or .pdf file > "ALISHA Read-a-Loud"
     (on Windows 11 it is under "Show more options")
-  * Word and classic Outlook: the desktop add-in (right-click "Alisha dictate" and an "Alisha" ribbon group)
+  * Word and classic Outlook: the desktop add-in (right-click "ALISHA Read-a-Loud" and an "Alisha" ribbon group)
   * The launch command the add-in uses to start Alisha when it is not running
   * Optional: start Alisha when you sign in to Windows (-Autostart)
 
@@ -73,7 +73,7 @@ New-ItemProperty -LiteralPath $AppKey -Name BridgePort -Value 47821 -PropertyTyp
 # --- File Explorer menu ------------------------------------------------------------------
 foreach ($ext in $Extensions) {
     $verb = "HKCU:\Software\Classes\SystemFileAssociations\$ext\shell\AlishaDictate"
-    Set-Default $verb 'Alisha dictate'
+    Set-Default $verb 'ALISHA Read-a-Loud'
     Set-ItemProperty -LiteralPath $verb -Name Icon -Value $icon
     Set-Default "$verb\command" $readCommand
 }

@@ -11,10 +11,10 @@ There is no cloud service, no account and no API key.
 | Where | How |
 |---|---|
 | Any app | Select text, then click the purple **🔊 Alisha** button that appears, or press **Ctrl+Alt+A** |
-| Chrome, Edge, Brave, Firefox | Right-click selected text and choose **Alisha dictate**, or **Alisha: read this page** |
-| File Explorer | Right-click a `.txt`, `.md`, `.docx` or `.pdf` file and choose **Alisha dictate** (Windows 11: under *Show more options*) |
-| Word and classic Outlook (desktop) | Right-click text and choose **Alisha dictate**, or use the **Alisha** group on the ribbon |
-| Word on the web and new Outlook | Office web add-in: a **Read aloud** button, plus **Alisha dictate** on Word's right-click menu |
+| Chrome, Edge, Brave, Firefox | Right-click selected text and choose **ALISHA Read-a-Loud**, or **Alisha: read this page** |
+| File Explorer | Right-click a `.txt`, `.md`, `.docx` or `.pdf` file and choose **ALISHA Read-a-Loud** (Windows 11: under *Show more options*) |
+| Word and classic Outlook (desktop) | Right-click text and choose **ALISHA Read-a-Loud**, or use the **Alisha** group on the ribbon |
+| Word on the web and new Outlook | Office web add-in: a **Read aloud** button, plus **ALISHA Read-a-Loud** on Word's right-click menu |
 | Tray icon | Read the clipboard, read a file, pause, stop, settings |
 
 The mini player shows the sentence being read, with pause, next sentence, stop and speed controls.
@@ -28,12 +28,9 @@ The mini player shows the sentence being read, with pause, next sentence, stop a
 
 ## How the pieces connect
 
-```
- browser extension ─┐
- Office add-ins ────┼─ HTTP, 127.0.0.1:47821 ──► Alisha app ──► Kokoro (ONNX) ──► speakers
- Explorer menu ─────┘         (local bridge)         │
- selection / hotkey ─────────────────────────────────┘   optional: Ollama (smart punctuation)
-```
+<p align="center"><img src="assets/architecture.png" alt="Architecture: entry points send text over a local bridge to the Alisha app, which cleans it, optionally punctuates it with Ollama, voices it with Kokoro and plays it" width="100%"></p>
+
+<sub>Drawn by `tools/make_diagram.py`; edit that file and rerun it to update the picture.</sub>
 
 The local bridge listens only on 127.0.0.1. It refuses requests that come from web pages, so a website you visit cannot make Alisha speak. It accepts requests from browser extensions, from local programs and from the Office add-in host you configure.
 

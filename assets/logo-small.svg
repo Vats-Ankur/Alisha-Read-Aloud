@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Simplified logo for 16-32 px: bolder strokes, one sound arc, flatter wave. -->
+  <!-- Simplified Page to Voice for 16-32 px: bigger page, three lines, two bold waves. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4B2BC9"/>
-      <stop offset="0.55" stop-color="#7C5CFF"/>
-      <stop offset="1" stop-color="#C05CE8"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A1F8C"/>
+      <stop offset="1" stop-color="#8A35E6"/>
     </linearGradient>
   </defs>
-  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M96 420 L220 96 L344 420" fill="none" stroke="#FFFFFF" stroke-width="78"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M150 318 C 175 284, 200 284, 220 314 S 262 344, 286 310" fill="none" stroke="#FFB88F"
-        stroke-width="40" stroke-linecap="round"/>
-  <path d="M388 176 A 96 96 0 0 1 388 332" fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#tile)"/>
+  <path d="M330 190 A 80 80 0 0 1 330 322" fill="none" stroke="#FFC08F" stroke-width="44" stroke-linecap="round"/>
+  <path d="M400 128 A 160 160 0 0 1 400 384" fill="none" stroke="#FF8FB8" stroke-width="44" stroke-linecap="round"/>
+  <path d="M62 84 H214 L282 152 V412 Q282 428 266 428 H78 Q62 428 62 412 Z" fill="#FFFFFF"/>
+  <g stroke="#4B2BC9" stroke-width="34" stroke-linecap="round">
+    <path d="M112 212 H232"/>
+    <path d="M112 284 H232"/>
+    <path d="M112 356 H196"/>
+  </g>
 </svg>

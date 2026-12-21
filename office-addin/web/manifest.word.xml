@@ -10,7 +10,7 @@
   <ProviderName>ALISHA Read-a-Loud</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ALISHA Read-a-Loud"/>
-  <Description DefaultValue="Right-click text and choose Alisha dictate to hear it in a natural voice, made offline by the ALISHA Read-a-Loud app on your PC."/>
+  <Description DefaultValue="Right-click text and choose ALISHA Read-a-Loud to hear it in a natural voice, made offline by the ALISHA Read-a-Loud app on your PC."/>
   <IconUrl DefaultValue="{{BASE_URL}}/assets/icon32.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/assets/icon64.png"/>
   <SupportUrl DefaultValue="{{SUPPORT_URL}}"/>
@@ -105,7 +105,7 @@
         <bt:String id="Group.Label" DefaultValue="Alisha"/>
         <bt:String id="Read.Label" DefaultValue="Read aloud"/>
         <bt:String id="Pane.Label" DefaultValue="Alisha panel"/>
-        <bt:String id="Dictate.Label" DefaultValue="Alisha dictate"/>
+        <bt:String id="Dictate.Label" DefaultValue="ALISHA Read-a-Loud"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="Read.Tip" DefaultValue="Read the selected text (or the paragraph at the cursor) aloud with Alisha."/>

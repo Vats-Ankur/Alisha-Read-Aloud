@@ -1,5 +1,5 @@
 // ALISHA Read-a-Loud: COM add-in for desktop Word and classic Outlook.
-// Adds "Alisha dictate" to the right-click menu (Word text, Outlook message list) and an
+// Adds "ALISHA Read-a-Loud" to the right-click menu (Word text, Outlook message list) and an
 // "Alisha" button to the ribbon. Text goes only to the Alisha app on this PC (127.0.0.1).
 //
 // Built with the C# compiler that ships with Windows (.NET Framework 4.x, C# 5): no Visual
@@ -104,7 +104,7 @@ namespace Alisha.OfficeAddin
                                          "ContextMenuHeading", "ContextMenuSpell", "ContextMenuGrammar" })
             {
                 menus.Append("<contextMenu idMso=\"" + menu + "\">" +
-                             Button("AlishaDictate_" + menu, "Alisha dictate", "OnWordSelection", null) + "</contextMenu>");
+                             Button("AlishaDictate_" + menu, "ALISHA Read-a-Loud", "OnWordSelection", null) + "</contextMenu>");
             }
             return "<customUI xmlns=\"" + Ns + "\">" +
                    Group("TabHome", Button("AlishaReadSelection", "Read selection", "OnWordSelection", "large") +
@@ -119,7 +119,7 @@ namespace Alisha.OfficeAddin
                    Group("TabMail", Button("AlishaReadEmail", "Read email", "OnOutlookSelection", "large") +
                                     Button("AlishaStop", "Stop", "OnStop", null)) +
                    "<contextMenus><contextMenu idMso=\"ContextMenuMailItem\">" +
-                   Button("AlishaDictateMail", "Alisha dictate", "OnOutlookSelection", null) +
+                   Button("AlishaDictateMail", "ALISHA Read-a-Loud", "OnOutlookSelection", null) +
                    "</contextMenu></contextMenus></customUI>";
         }
 

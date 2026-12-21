@@ -1,32 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>ALISHA Read-a-Loud</title>
+  <!-- Page to Voice: a page of text whose words leave it as sound waves -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4B2BC9"/>
-      <stop offset="0.55" stop-color="#7C5CFF"/>
-      <stop offset="1" stop-color="#C05CE8"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A1A6E"/>
+      <stop offset="1" stop-color="#7A2FD8"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.3" cy="0.2" r="0.8">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+    <radialGradient id="glow" cx="0.3" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFC48A"/>
-      <stop offset="1" stop-color="#FF8FB1"/>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD08A"/>
+      <stop offset="1" stop-color="#FF7EB6"/>
     </linearGradient>
   </defs>
-  <!-- app tile -->
-  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#tile)" stroke="#C9B5FF" stroke-opacity="0.6" stroke-width="4"/>
   <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#glow)"/>
-  <!-- the "A": two confident strokes meeting at a soft apex -->
-  <path d="M120 392 L222 128 L324 392" fill="none" stroke="#FFFFFF" stroke-width="58"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- the crossbar is her voice: a warm sound wave -->
-  <path d="M158 304 C 176 276, 192 276, 206 300 S 236 324, 252 300 S 276 276, 288 300"
-        fill="none" stroke="url(#warm)" stroke-width="24" stroke-linecap="round"/>
-  <!-- sound carrying outward -->
-  <path d="M352 196 A 66 66 0 0 1 352 300" fill="none" stroke="#FFFFFF" stroke-opacity="0.95"
-        stroke-width="26" stroke-linecap="round"/>
-  <path d="M392 152 A 118 118 0 0 1 392 344" fill="none" stroke="#FFFFFF" stroke-opacity="0.6"
-        stroke-width="26" stroke-linecap="round"/>
+  <!-- sound waves, growing and fading as they travel -->
+  <path d="M332 214 A 60 60 0 0 1 332 298" fill="none" stroke="url(#warm)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M362 176 A 112 112 0 0 1 362 336" fill="none" stroke="url(#warm)" stroke-opacity="0.8" stroke-width="22" stroke-linecap="round"/>
+  <path d="M392 138 A 164 164 0 0 1 392 374" fill="none" stroke="url(#warm)" stroke-opacity="0.55" stroke-width="22" stroke-linecap="round"/>
+  <!-- the page -->
+  <path d="M86 104 H230 L290 164 V396 Q290 410 276 410 H100 Q86 410 86 396 Z" fill="#FFFFFF"/>
+  <path d="M230 104 V150 Q230 164 244 164 H290" fill="#E4DAFF"/>
+  <g stroke="#4B2BC9" stroke-width="15" stroke-linecap="round">
+    <path d="M122 206 H252"/>
+    <path d="M122 254 H252"/>
+    <path d="M122 302 H252"/>
+    <path d="M122 350 H206"/>
+  </g>
 </svg>
