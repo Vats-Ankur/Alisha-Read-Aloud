@@ -7,6 +7,7 @@ ready for the Chrome Web Store, Edge Add-ons and addons.mozilla.org.
 """
 
 import json
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -18,8 +19,14 @@ DIST = ROOT / "dist"
 FIREFOX_ID = "alisha-read-a-loud@vats-ankur.github.io"
 
 
+def app_version() -> str:
+    text = (ROOT / "alisha" / "__init__.py").read_text(encoding="utf-8")
+    return re.search(r'__version__ = "([^"]+)"', text).group(1)
+
+
 def manifest(target: str) -> dict:
     m = json.loads((ROOT / "browser-extension" / "manifest.base.json").read_text(encoding="utf-8"))
+    m["version"] = app_version()  # alisha/__init__.py is the one place the version is set
     if target == "chromium":
         m["background"] = {"service_worker": "background.js"}
         m["minimum_chrome_version"] = "116"

@@ -2,3 +2,5 @@
 
 __version__ = "0.2.1"
 APP_NAME = "Alisha Read Aloud"
+AUTHOR = "Ankur Vats"
+COPYRIGHT = "Copyright (C) 2026 Ankur Vats"

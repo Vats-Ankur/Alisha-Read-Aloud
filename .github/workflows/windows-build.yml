@@ -1,14 +1,16 @@
 # Alisha Read Aloud: Windows build, code signing and release.
 #
 # Every push / pull request: tests, then an unsigned build (app folder, installer, add-ins, extensions).
-# Tag push (v1.2.3):         the same, signed with Azure Artifact Signing in the "release"
-#                            environment, plus SHA-256 checksums, a build-provenance attestation
-#                            and a draft GitHub Release.
+# Tag push (v1.2.3):         the same, signed through SignPath (free for open source, certificate by
+#                            SignPath Foundation), plus SHA-256 checksums, a build-provenance
+#                            attestation and a draft GitHub Release.
 #
-# Smart App Control checks every program file Windows loads, not just the installer, so the
-# release signs Alisha_Read_Aloud.exe, the Office add-in DLL and every other unsigned
-# .exe/.dll/.pyd in the app folder (files already signed by their publishers are left alone),
-# then the installer.
+# Signing happens in two rounds, each approved by hand in SignPath:
+#   1. "app":       Alisha_Read_Aloud.exe and AlishaOfficeAddin.dll (Smart App Control checks the
+#                   installed program and the add-in Word loads, not just the installer);
+#   2. "installer": the installer, built around the signed files.
+# Only files built from this repository are signed; bundled third-party libraries are left as
+# their publishers shipped them. The artifact configurations are in .signpath/.
 #
 # Third-party actions are pinned to full commit SHAs (the comment gives the tag).
 name: Windows build and release
@@ -26,23 +28,20 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 60
-    # Tag builds run in the "release" environment: the Azure sign-in only trusts tokens
-    # issued for that environment, so branch and pull-request builds cannot sign.
+    timeout-minutes: 180   # includes waiting for the two signing approvals
+    # Tag builds run in the "release" environment, which holds the SignPath API token, so branch
+    # and pull-request builds cannot sign.
     environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || '' }}
     permissions:
       contents: read
-      id-token: write   # short-lived OIDC token for the Azure sign-in; no stored password
+      actions: read     # SignPath fetches the uploaded artifacts through the workflow token
     env:
-      # Repository variables (Settings > Secrets and variables > Actions > Variables).
-      # Identifiers, not secrets. Signing is skipped until they are set.
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
-      SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
-      SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
-      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.AZURE_SIGNING_ACCOUNT != '' }}
+      # Variables (Settings > Secrets and variables > Actions > Variables). Signing is skipped
+      # until SIGNPATH_ORGANIZATION_ID is set. The API token is the secret SIGNPATH_API_TOKEN.
+      SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Alisha-Read-Aloud' }}
+      SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
       APP_DIR: dist\Alisha_Read_Aloud
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,6 +50,17 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
+
+      - name: Read the version (alisha/__init__.py)
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path alisha\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          "value=$v" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF -like 'refs/tags/v*' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME does not match the app version $v in alisha/__init__.py"
+          }
+          "Version $v"
 
       - name: Install locked Python dependencies
         run: |
@@ -63,37 +73,48 @@ jobs:
 
       - name: Build the app folder (PyInstaller), add-ins and extensions
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_exe.ps1
-      - name: List the unsigned program files to sign
+      - name: Show the file details SignPath checks
         shell: pwsh
         run: |
-          $root = (Resolve-Path dist).Path
-          $files = Get-ChildItem $env:APP_DIR -Recurse -Include *.exe,*.dll,*.pyd |
-            Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' } |
-            ForEach-Object { [IO.Path]::GetRelativePath($root, $_.FullName) }
-          $files | Set-Content -Encoding utf8 dist\sign-list.txt
-          "{0} files to sign:" -f $files.Count
-          $files
+          foreach ($f in "$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll") {
+            $i = (Get-Item $f).VersionInfo
+            "{0}: product '{1}', version '{2}', company '{3}'" -f (Split-Path $f -Leaf), $i.ProductName, $i.ProductVersion, $i.CompanyName
+          }
 
-      - name: Sign in to Azure (OIDC)
+      # --- Round 1: the app's own program files -------------------------------------------------
+      - name: Stage the app files to sign
         if: env.SIGN == 'true'
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ env.AZURE_CLIENT_ID }}
-          tenant-id: ${{ env.AZURE_TENANT_ID }}
-          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
-      - name: Sign the app's program files
+        shell: pwsh
+        run: |
+          $d = New-Item -ItemType Directory -Force dist\to-sign-app
+          Copy-Item "$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll" $d
+      - name: Upload the unsigned app files
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        id: upload-app
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          endpoint: ${{ env.SIGNING_ENDPOINT }}
-          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
-          files-catalog: ${{ github.workspace }}\dist\sign-list.txt
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          description: Alisha Read Aloud
-          description-url: https://github.com/${{ github.repository }}
+          name: unsigned-app
+          path: dist/to-sign-app/*
+          if-no-files-found: error
+      - name: Sign the app files (SignPath, approve the request in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.value }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/signed-app
+      - name: Put the signed app files back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item dist\signed-app\* $env:APP_DIR -Force
 
       - name: Build the installer around the (signed) app
         shell: pwsh
@@ -101,36 +122,50 @@ jobs:
           choco install innosetup --no-progress -y | Out-Null
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) { throw 'ISCC.exe not found' }
-          & $iscc /Qp installer\alisha.iss
+          & $iscc /Qp "/DAppVersion=${{ steps.version.outputs.value }}" installer\alisha.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
-      - name: Sign the installer
+
+      # --- Round 2: the installer ---------------------------------------------------------------
+      - name: Upload the unsigned installer
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        id: upload-installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          endpoint: ${{ env.SIGNING_ENDPOINT }}
-          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
-          files-folder: ${{ github.workspace }}\dist
-          files-folder-filter: exe
-          files-folder-depth: 1
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          description: Alisha Read Aloud Setup
-          description-url: https://github.com/${{ github.repository }}
+          name: unsigned-installer
+          path: dist/Alisha-Read-Aloud-Setup-*.exe
+          if-no-files-found: error
+      - name: Sign the installer (SignPath, approve the request in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.value }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/signed-installer
+      - name: Put the signed installer back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item dist\signed-installer\*.exe dist -Force
+
       - name: Verify signatures
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $bad = @()
-          $files = @(Get-Content dist\sign-list.txt | ForEach-Object { Join-Path dist $_ }) + (Get-ChildItem dist\Alisha-Read-Aloud-Setup-*.exe).FullName
+          $files = @("$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll") + (Get-ChildItem dist\Alisha-Read-Aloud-Setup-*.exe).FullName
+          $bad = 0
           foreach ($f in $files) {
             $sig = Get-AuthenticodeSignature $f
-            if ($sig.Status -ne 'Valid') { $bad += $f }
+            "{0}: {1} ({2})" -f (Split-Path $f -Leaf), $sig.Status, $sig.SignerCertificate.Subject
+            if ($sig.Status -ne 'Valid') { $bad++ }
           }
-          "{0} files checked, {1} not validly signed" -f $files.Count, $bad.Count
-          (Get-AuthenticodeSignature (Join-Path $env:APP_DIR 'Alisha_Read_Aloud.exe')).SignerCertificate.Subject
-          if ($bad) { $bad; throw 'Some files are not signed' }
+          if ($bad) { throw "$bad file(s) are not validly signed" }
 
       - name: Collect release files and checksums
         shell: pwsh

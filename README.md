@@ -85,3 +85,28 @@ python -m venv .venv
 | `office-addin/web/` | Office web add-in (Word and Outlook) |
 | `installer/alisha.iss` | Inno Setup installer |
 | `tools/` | Build, download, icon, sample and registration scripts |
+
+## Code signing policy
+
+Windows releases are signed so that Windows (including Smart App Control) can verify they come from
+this project and were not changed.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Committers and reviewers:** [Ankur Vats](https://github.com/Vats-Ankur)
+- **Approvers:** [Ankur Vats](https://github.com/Vats-Ankur)
+
+Only files built from this repository by GitHub Actions are signed (`Alisha_Read_Aloud.exe`,
+`AlishaOfficeAddin.dll` and the installer). Every signing request is approved by hand. Third-party
+libraries bundled with the app keep their own publishers' signatures, or none.
+See [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md) for how releases are built and signed.
+
+## Privacy
+
+This program will not transfer any information to other networked systems unless specifically
+requested by the user or the person installing or operating it. See [PRIVACY.md](PRIVACY.md).
+
+## License
+
+Copyright (C) 2026 Ankur Vats. Alisha Read Aloud is free software under the
+[GNU General Public License v3.0](LICENSE). The Kokoro-82M voice model is Apache-2.0.

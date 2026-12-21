@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QHBoxLayout, QLabel, QLineEdit, QMessageBox, QProgressBar, QPushButton,
                                QSlider, QVBoxLayout)
 
-from . import APP_NAME, smart_punct, winapi
+from . import APP_NAME, AUTHOR, __version__, smart_punct, winapi
 from .config import Settings
 
 VOICE_NAMES = {
@@ -100,8 +100,11 @@ class SettingsDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
+        about = QLabel(f"<small>{APP_NAME} {__version__} · by {AUTHOR} · free and open source (GPL-3.0) · "
+                       f'<a href="https://github.com/Vats-Ankur/Alisha-Read-Aloud">GitHub</a></small>')
+        about.setOpenExternalLinks(True)
         layout = QVBoxLayout(self)
-        for w in (voice_box, read_box, smart_box, office_box, buttons):
+        for w in (voice_box, read_box, smart_box, office_box, about, buttons):
             layout.addWidget(w)
 
         self._models_loaded.connect(self._show_models)

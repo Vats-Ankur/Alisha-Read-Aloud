@@ -6,14 +6,27 @@
 ; blocks unsigned programs.
 
 #define AppName "Alisha Read Aloud"
-#define AppVersion "0.2.1"
+; The version comes from alisha/__init__.py: ISCC /DAppVersion=<version> (the release build passes it).
+#ifndef AppVersion
+  #define AppVersion "0.2.1"
+#endif
+#define AppPublisher "Ankur Vats"
 #define AppExe "Alisha_Read_Aloud.exe"
 
 [Setup]
 AppId={{3F6A2C1B-9D4E-4A7F-B2C8-5E1D0A9F7C33}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=Alisha Read Aloud contributors
+AppPublisher={#AppPublisher}
+AppPublisherURL=https://github.com/Vats-Ankur/Alisha-Read-Aloud
+AppCopyright=Copyright (C) 2026 {#AppPublisher}
+VersionInfoCompany={#AppPublisher}
+VersionInfoCopyright=Copyright (C) 2026 {#AppPublisher}. GPL-3.0.
+VersionInfoDescription={#AppName} Setup
+VersionInfoProductName={#AppName}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes

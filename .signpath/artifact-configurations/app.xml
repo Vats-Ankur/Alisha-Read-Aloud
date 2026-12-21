@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "app": the program files this project builds itself.
+     Paste into SignPath: project Alisha Read Aloud > Artifact configurations > slug "app".
+     The workflow uploads a zip holding just these two files and passes the version. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="Alisha Read Aloud" product-version="${version}">
+      <include path="Alisha_Read_Aloud.exe" />
+      <include path="AlishaOfficeAddin.dll" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

@@ -19,7 +19,12 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Alisha Read Aloud Office add-in")]
+// AssemblyVersion stays fixed: the COM registration names it. The file and product versions
+// come from alisha/__init__.py through tools/build_office_desktop.ps1 (build/AddinVersion.cs).
 [assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyProduct("Alisha Read Aloud")]
+[assembly: AssemblyCompany("Ankur Vats")]
+[assembly: AssemblyCopyright("Copyright (C) 2026 Ankur Vats")]
 
 namespace Alisha.OfficeAddin
 {
