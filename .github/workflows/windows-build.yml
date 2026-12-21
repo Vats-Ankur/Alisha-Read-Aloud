@@ -160,6 +160,15 @@ jobs:
       id-token: write      # sign the provenance attestation (Sigstore)
       attestations: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - name: Pick the release notes
+        # docs/releases/<tag>.md when it exists, otherwise GitHub's generated notes.
+        run: |
+          f="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$f" ]; then echo "NOTES=$f" >> "$GITHUB_ENV"; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Alisha-Read-Aloud-Windows-x64
@@ -176,6 +185,8 @@ jobs:
       - name: Publish GitHub Release (draft)
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
+          name: Alisha Read Aloud ${{ github.ref_name }}
           files: dist-release/*
-          generate_release_notes: true
+          body_path: ${{ env.NOTES }}
+          generate_release_notes: ${{ env.NOTES == '' }}
           draft: true
