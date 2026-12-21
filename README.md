@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/banner.png" alt="ALISHA Read-a-Loud" width="100%"></p>
+<p align="center"><img src="assets/banner.png" alt="Alisha Read Aloud" width="100%"></p>
 
-# ALISHA Read-a-Loud
+# Alisha Read Aloud
 
 Select text anywhere in Windows and hear it read aloud in a natural, human-sounding voice.
 Everything runs **offline on your PC**, using the open [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice model.
@@ -11,10 +11,10 @@ There is no cloud service, no account and no API key.
 | Where | How |
 |---|---|
 | Any app | Select text, then click the purple **🔊 Alisha** button that appears, or press **Ctrl+Alt+A** |
-| Chrome, Edge, Brave, Firefox | Right-click selected text and choose **ALISHA Read-a-Loud**, or **Alisha: read this page** |
-| File Explorer | Right-click a `.txt`, `.md`, `.docx` or `.pdf` file and choose **ALISHA Read-a-Loud** (Windows 11: under *Show more options*) |
-| Word and classic Outlook (desktop) | Right-click text and choose **ALISHA Read-a-Loud**, or use the **Alisha** group on the ribbon |
-| Word on the web and new Outlook | Office web add-in: a **Read aloud** button, plus **ALISHA Read-a-Loud** on Word's right-click menu |
+| Chrome, Edge, Brave, Firefox | Right-click selected text and choose **Alisha Read Aloud**, or **Alisha: read this page** |
+| File Explorer | Right-click a `.txt`, `.md`, `.docx` or `.pdf` file and choose **Alisha Read Aloud** (Windows 11: under *Show more options*) |
+| Word and classic Outlook (desktop) | Right-click text and choose **Alisha Read Aloud**, or use the **Alisha** group on the ribbon |
+| Word on the web and new Outlook | Office web add-in: a **Read aloud** button, plus **Alisha Read Aloud** on Word's right-click menu |
 | Tray icon | Read the clipboard, read a file, pause, stop, settings |
 
 The mini player shows the sentence being read, with pause, next sentence, stop and speed controls.
@@ -51,8 +51,8 @@ python -m venv .venv
 | Browser extension | `python tools\build_extension.py` | `dist\extension-chromium`, `dist\extension-firefox` (+ zip files for the stores) |
 | Word/Outlook desktop add-in | `tools\build_office_desktop.ps1` | `dist\office-desktop\AlishaOfficeAddin.dll` (built with the C# compiler included in Windows) |
 | Office web add-in | `python tools\build_office_web.py --base-url https://<host>/office-addin` | `dist\office-web` (host it over HTTPS, e.g. GitHub Pages) |
-| Windows app | `tools\build_exe.ps1` | `dist\Alisha_read_a_loud\Alisha_read_a_loud.exe` with all of the above beside it |
-| Installer | `ISCC.exe installer\alisha.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) | `dist\ALISHA-Read-a-Loud-Setup-<version>.exe` |
+| Windows app | `tools\build_exe.ps1` | `dist\Alisha_Read_Aloud\Alisha_Read_Aloud.exe` with all of the above beside it |
+| Installer | `ISCC.exe installer\alisha.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) | `dist\Alisha-Read-Aloud-Setup-<version>.exe` |
 
 ### Installing the parts on your PC (from source)
 
@@ -64,7 +64,7 @@ python -m venv .venv
 ### Notes
 
 - **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. On the CPU, speech is made about 7× faster than real time.
-- **Code signing:** Windows Smart App Control blocks unsigned programs. Sign `Alisha_read_a_loud.exe`, `AlishaOfficeAddin.dll` and the installer before publishing a release.
+- **Code signing:** Windows Smart App Control blocks unsigned programs, including the Office add-in inside Word. Releases are built and signed by GitHub Actions with Azure Artifact Signing: see [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md).
 
 ## Project layout
 

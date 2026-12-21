@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- ALISHA Read-a-Loud for Outlook (new Outlook, Outlook on the web and classic Outlook). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
+<!-- Alisha Read Aloud for Outlook (new Outlook, Outlook on the web and classic Outlook). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
@@ -7,10 +7,10 @@
            xsi:type="MailApp">
   <Id>7a3e9b14-2c5d-4e8f-a1b6-c7d8e9f0a2b3</Id>
   <Version>0.2.0.0</Version>
-  <ProviderName>ALISHA Read-a-Loud</ProviderName>
+  <ProviderName>Alisha Read Aloud</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ALISHA Read-a-Loud"/>
-  <Description DefaultValue="Hear an email read aloud in a natural voice, made offline by the ALISHA Read-a-Loud app on your PC."/>
+  <DisplayName DefaultValue="Alisha Read Aloud"/>
+  <Description DefaultValue="Hear an email read aloud in a natural voice, made offline by the Alisha Read Aloud app on your PC."/>
   <IconUrl DefaultValue="{{BASE_URL}}/assets/icon64.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/assets/icon80.png"/>
   <SupportUrl DefaultValue="{{SUPPORT_URL}}"/>
@@ -102,7 +102,7 @@
         <bt:Url id="Commands.Url" DefaultValue="{{BASE_URL}}/commands.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="Alisha"/>
+        <bt:String id="Group.Label" DefaultValue="Alisha Read Aloud"/>
         <bt:String id="Read.Label" DefaultValue="Read aloud"/>
       </bt:ShortStrings>
       <bt:LongStrings>

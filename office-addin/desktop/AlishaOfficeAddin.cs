@@ -1,5 +1,5 @@
-// ALISHA Read-a-Loud: COM add-in for desktop Word and classic Outlook.
-// Adds "ALISHA Read-a-Loud" to the right-click menu (Word text, Outlook message list) and an
+// Alisha Read Aloud: COM add-in for desktop Word and classic Outlook.
+// Adds "Alisha Read Aloud" to the right-click menu (Word text, Outlook message list) and an
 // "Alisha" button to the ribbon. Text goes only to the Alisha app on this PC (127.0.0.1).
 //
 // Built with the C# compiler that ships with Windows (.NET Framework 4.x, C# 5): no Visual
@@ -18,7 +18,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("ALISHA Read-a-Loud Office add-in")]
+[assembly: AssemblyTitle("Alisha Read Aloud Office add-in")]
 [assembly: AssemblyVersion("0.2.0.0")]
 
 namespace Alisha.OfficeAddin
@@ -53,7 +53,7 @@ namespace Alisha.OfficeAddin
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     public class Connect : IDTExtensibility2, IRibbonExtensibility
     {
-        const string RegistryKey = @"Software\ALISHA Read-a-Loud";
+        const string RegistryKey = @"Software\Alisha Read Aloud";
         const int DefaultPort = 47821;
         object app;
         bool isOutlook;
@@ -93,7 +93,7 @@ namespace Alisha.OfficeAddin
 
         static string Group(string tab, string buttons)
         {
-            return "<ribbon><tabs><tab idMso=\"" + tab + "\"><group id=\"AlishaGroup\" label=\"Alisha\">" + buttons +
+            return "<ribbon><tabs><tab idMso=\"" + tab + "\"><group id=\"AlishaGroup\" label=\"Alisha Read Aloud\">" + buttons +
                    "</group></tab></tabs></ribbon>";
         }
 
@@ -104,7 +104,7 @@ namespace Alisha.OfficeAddin
                                          "ContextMenuHeading", "ContextMenuSpell", "ContextMenuGrammar" })
             {
                 menus.Append("<contextMenu idMso=\"" + menu + "\">" +
-                             Button("AlishaDictate_" + menu, "ALISHA Read-a-Loud", "OnWordSelection", null) + "</contextMenu>");
+                             Button("AlishaDictate_" + menu, "Alisha Read Aloud", "OnWordSelection", null) + "</contextMenu>");
             }
             return "<customUI xmlns=\"" + Ns + "\">" +
                    Group("TabHome", Button("AlishaReadSelection", "Read selection", "OnWordSelection", "large") +
@@ -119,7 +119,7 @@ namespace Alisha.OfficeAddin
                    Group("TabMail", Button("AlishaReadEmail", "Read email", "OnOutlookSelection", "large") +
                                     Button("AlishaStop", "Stop", "OnStop", null)) +
                    "<contextMenus><contextMenu idMso=\"ContextMenuMailItem\">" +
-                   Button("AlishaDictateMail", "ALISHA Read-a-Loud", "OnOutlookSelection", null) +
+                   Button("AlishaDictateMail", "Alisha Read Aloud", "OnOutlookSelection", null) +
                    "</contextMenu></contextMenus></customUI>";
         }
 
@@ -263,7 +263,7 @@ namespace Alisha.OfficeAddin
                 }
                 catch (WebException)
                 {
-                    if (!started) { started = true; if (!StartAlisha()) { Warn("Alisha is not running. Start ALISHA Read-a-Loud and try again."); return; } }
+                    if (!started) { started = true; if (!StartAlisha()) { Warn("Alisha is not running. Start Alisha Read Aloud and try again."); return; } }
                 }
                 Thread.Sleep(700);   // starting up or loading the voice
             }
@@ -308,7 +308,7 @@ namespace Alisha.OfficeAddin
 
         static void Warn(string message)
         {
-            MessageBox.Show(message, "ALISHA Read-a-Loud", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(message, "Alisha Read Aloud", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 

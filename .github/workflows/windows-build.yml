@@ -1,0 +1,181 @@
+# Alisha Read Aloud: Windows build, code signing and release.
+#
+# Every push / pull request: tests, then an unsigned build (app folder, installer, add-ins, extensions).
+# Tag push (v1.2.3):         the same, signed with Azure Artifact Signing in the "release"
+#                            environment, plus SHA-256 checksums, a build-provenance attestation
+#                            and a draft GitHub Release.
+#
+# Smart App Control checks every program file Windows loads, not just the installer, so the
+# release signs Alisha_Read_Aloud.exe, the Office add-in DLL and every other unsigned
+# .exe/.dll/.pyd in the app folder (files already signed by their publishers are left alone),
+# then the installer.
+#
+# Third-party actions are pinned to full commit SHAs (the comment gives the tag).
+name: Windows build and release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    # Tag builds run in the "release" environment: the Azure sign-in only trusts tokens
+    # issued for that environment, so branch and pull-request builds cannot sign.
+    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || '' }}
+    permissions:
+      contents: read
+      id-token: write   # short-lived OIDC token for the Azure sign-in; no stored password
+    env:
+      # Repository variables (Settings > Secrets and variables > Actions > Variables).
+      # Identifiers, not secrets. Signing is skipped until they are set.
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+      SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+      SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.AZURE_SIGNING_ACCOUNT != '' }}
+      APP_DIR: dist\Alisha_Read_Aloud
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install --upgrade pip
+          .venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+      - name: Tests
+        # The clipboard round-trip test needs an interactive desktop, which CI runners lack.
+        run: .venv\Scripts\python.exe -m pytest -q -k "not clipboard"
+
+      - name: Build the app folder (PyInstaller), add-ins and extensions
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_exe.ps1
+      - name: List the unsigned program files to sign
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path dist).Path
+          $files = Get-ChildItem $env:APP_DIR -Recurse -Include *.exe,*.dll,*.pyd |
+            Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' } |
+            ForEach-Object { [IO.Path]::GetRelativePath($root, $_.FullName) }
+          $files | Set-Content -Encoding utf8 dist\sign-list.txt
+          "{0} files to sign:" -f $files.Count
+          $files
+
+      - name: Sign in to Azure (OIDC)
+        if: env.SIGN == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign the app's program files
+        if: env.SIGN == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ env.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
+          files-catalog: ${{ github.workspace }}\dist\sign-list.txt
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: Alisha Read Aloud
+          description-url: https://github.com/${{ github.repository }}
+
+      - name: Build the installer around the (signed) app
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y | Out-Null
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe not found' }
+          & $iscc /Qp installer\alisha.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+      - name: Sign the installer
+        if: env.SIGN == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ env.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist
+          files-folder-filter: exe
+          files-folder-depth: 1
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: Alisha Read Aloud Setup
+          description-url: https://github.com/${{ github.repository }}
+      - name: Verify signatures
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $bad = @()
+          $files = @(Get-Content dist\sign-list.txt | ForEach-Object { Join-Path dist $_ }) + (Get-ChildItem dist\Alisha-Read-Aloud-Setup-*.exe).FullName
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f
+            if ($sig.Status -ne 'Valid') { $bad += $f }
+          }
+          "{0} files checked, {1} not validly signed" -f $files.Count, $bad.Count
+          (Get-AuthenticodeSignature (Join-Path $env:APP_DIR 'Alisha_Read_Aloud.exe')).SignerCertificate.Subject
+          if ($bad) { $bad; throw 'Some files are not signed' }
+
+      - name: Collect release files and checksums
+        shell: pwsh
+        run: |
+          $out = New-Item -ItemType Directory -Force dist-release
+          Copy-Item dist\Alisha-Read-Aloud-Setup-*.exe $out
+          Compress-Archive -Path "$env:APP_DIR\*" -DestinationPath (Join-Path $out 'Alisha-Read-Aloud-portable.zip')
+          Copy-Item (Join-Path $env:APP_DIR 'AlishaOfficeAddin.dll') $out
+          Copy-Item dist\alisha-extension-*.zip $out
+          Copy-Item LICENSE (Join-Path $out 'LICENSE.txt')
+          Push-Location $out
+          Get-ChildItem -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -Encoding ascii SHA256SUMS.txt
+          Pop-Location
+          Get-ChildItem $out | Format-Table Name, Length | Out-String | Write-Host
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Alisha-Read-Aloud-Windows-x64
+          path: dist-release/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the GitHub Release
+      id-token: write      # sign the provenance attestation (Sigstore)
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Alisha-Read-Aloud-Windows-x64
+          path: dist-release
+      - name: Attest build provenance
+        # GitHub offers attestations for private repositories only on Enterprise plans.
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist-release/*.exe
+            dist-release/*.dll
+            dist-release/*.zip
+      - name: Publish GitHub Release (draft)
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: dist-release/*
+          generate_release_notes: true
+          draft: true

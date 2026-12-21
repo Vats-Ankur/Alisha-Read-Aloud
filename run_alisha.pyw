@@ -1,4 +1,4 @@
-"""Start ALISHA Read-a-Loud from a source checkout (no console window).
+"""Start Alisha Read Aloud from a source checkout (no console window).
 
     .venv\\Scripts\\pythonw.exe run_alisha.pyw [--read-file PATH]
 """

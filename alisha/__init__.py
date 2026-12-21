@@ -1,4 +1,4 @@
-"""ALISHA Read-a-Loud: offline, natural-sounding read-aloud for Windows."""
+"""Alisha Read Aloud: offline, natural-sounding read-aloud for Windows."""
 
-__version__ = "0.2.0"
-APP_NAME = "ALISHA Read-a-Loud"
+__version__ = "0.2.1"
+APP_NAME = "Alisha Read Aloud"

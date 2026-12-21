@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "browser-extension" / "src"
 DIST = ROOT / "dist"
+# Kept from the first release name: changing a Firefox add-on ID would make it a different add-on.
 FIREFOX_ID = "alisha-read-a-loud@vats-ankur.github.io"
 
 

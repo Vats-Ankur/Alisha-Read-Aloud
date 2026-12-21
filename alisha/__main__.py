@@ -1,4 +1,4 @@
-"""Start ALISHA Read-a-Loud.
+"""Start Alisha Read Aloud.
 
     pythonw -m alisha                     start the tray app
     pythonw -m alisha --read-file PATH    read a .txt/.md/.docx/.pdf file (File Explorer menu)
@@ -37,7 +37,7 @@ def read_file(path: str) -> int:
     except Exception as exc:  # show the problem; this runs without a console window
         logging.exception("read-file failed")
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None, str(exc), "ALISHA Read-a-Loud", 0x30)
+        ctypes.windll.user32.MessageBoxW(None, str(exc), "Alisha Read Aloud", 0x30)
         return 1
 
 

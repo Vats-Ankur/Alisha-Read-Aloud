@@ -1,4 +1,4 @@
-// ALISHA Read-a-Loud Office web add-in: shared code for the task pane and the ribbon/right-click commands.
+// Alisha Read Aloud Office web add-in: shared code for the task pane and the ribbon/right-click commands.
 // Reads text from Word or Outlook and sends it to the Alisha app on this PC (127.0.0.1 only).
 
 /* global Office, Word */
@@ -20,7 +20,7 @@ async function alishaPost(path, body) {
       body: JSON.stringify(body),
     });
   } catch (_) {
-    throw new Error("Alisha is not running on this PC. Start ALISHA Read-a-Loud and try again.");
+    throw new Error("Alisha is not running on this PC. Start Alisha Read Aloud and try again.");
   }
   if (response.status === 503) throw new Error("Alisha is still loading its voice. Try again in a moment.");
   if (!response.ok) throw new Error(`Alisha refused the request (HTTP ${response.status}).`);

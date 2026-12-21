@@ -1,4 +1,4 @@
-// ALISHA Read-a-Loud browser extension: adds "ALISHA Read-a-Loud" to the right-click menu
+// Alisha Read Aloud browser extension: adds "Alisha Read Aloud" to the right-click menu
 // and sends the selected text to the Alisha app running on this PC (127.0.0.1 only).
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -23,12 +23,12 @@ async function post(path, body) {
 async function showProblem(tabId, message) {
   await api.action.setBadgeBackgroundColor({ color: "#d93025" });
   await api.action.setBadgeText({ text: "!", tabId });
-  await api.action.setTitle({ title: `ALISHA Read-a-Loud: ${message}`, tabId });
+  await api.action.setTitle({ title: `Alisha Read Aloud: ${message}`, tabId });
 }
 
 async function clearProblem(tabId) {
   await api.action.setBadgeText({ text: "", tabId });
-  await api.action.setTitle({ title: "ALISHA Read-a-Loud", tabId });
+  await api.action.setTitle({ title: "Alisha Read Aloud", tabId });
 }
 
 // Selected text with its line breaks kept (info.selectionText flattens paragraphs).
@@ -66,7 +66,7 @@ async function speak(tab, text, source) {
     await clearProblem(tab?.id);
   } catch (error) {
     const message = error instanceof TypeError
-      ? "Alisha is not running. Start ALISHA Read-a-Loud and try again."
+      ? "Alisha is not running. Start Alisha Read Aloud and try again."
       : error.message;
     await showProblem(tab?.id, message);
   }
@@ -74,7 +74,7 @@ async function speak(tab, text, source) {
 
 function createMenus() {
   api.contextMenus.removeAll(() => {
-    api.contextMenus.create({ id: "alisha-selection", title: "ALISHA Read-a-Loud", contexts: ["selection"] });
+    api.contextMenus.create({ id: "alisha-selection", title: "Alisha Read Aloud", contexts: ["selection"] });
     api.contextMenus.create({ id: "alisha-page", title: "Alisha: read this page", contexts: ["page"] });
     api.contextMenus.create({ id: "alisha-stop", title: "Alisha: stop reading", contexts: ["page", "selection"] });
   });

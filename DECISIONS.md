@@ -1,4 +1,4 @@
-# ALISHA Read-a-Loud: design decisions
+# Alisha Read Aloud: design decisions
 
 Alisha is an offline Windows app that reads selected text aloud in a natural, human-like voice.
 It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
@@ -10,7 +10,7 @@ It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
 | Purpose | Text-to-speech: read the selected text aloud with natural pauses at commas, full stops and paragraphs |
 | Platform | Windows 10 and 11, 64-bit |
 | Language (v1) | English only |
-| Name | **ALISHA Read-a-Loud** (chosen 2026-12-20) |
+| Name | **Alisha Read Aloud** (chosen 2026-12-20) |
 | Distribution | Free and open source on GitHub |
 | Default voice | **af_heart** (American female), chosen on 2026-12-20 after comparing 17 sample clips |
 | Mood presets (later) | Calm: af_heart + bf_emma, slower. Soothing: af_heart + af_nova, slower. Energetic: af_sarah, slightly faster |
@@ -34,9 +34,9 @@ It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
 | Where | How |
 |---|---|
 | Any app | A floating "Alisha" button appears beside selected text, plus a global hotkey and the tray-icon menu |
-| Chrome, Edge, Brave | Right-click menu entry "ALISHA Read-a-Loud", from one Chromium extension |
+| Chrome, Edge, Brave | Right-click menu entry "Alisha Read Aloud", from one Chromium extension |
 | Firefox | Right-click menu entry, from a separate Firefox build of the extension (signed by Mozilla) |
-| File Explorer | Right-click menu entry "ALISHA Read-a-Loud" on .txt, .md, .docx and .pdf files (Windows 11: under "Show more options") |
+| File Explorer | Right-click menu entry "Alisha Read Aloud" on .txt, .md, .docx and .pdf files (Windows 11: under "Show more options") |
 | Word and classic Outlook (desktop) | COM add-in in C# (built with the compiler included in Windows). Word: right-click entry on text menus and a ribbon group. Outlook: right-click entry on the message list and ribbon buttons |
 | Word on the web and new Outlook | Office web add-in (Word: right-click entry; Outlook: ribbon button only) |
 
@@ -51,7 +51,7 @@ It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
 ## Open items
 
 - License: the .exe bundles espeak-ng (GPL-3.0), so GPL-3.0 for the whole project is the simplest compliant choice.
-- Code signing: Smart App Control on the dev PC blocks the unsigned Alisha_read_a_loud.exe. Options include SignPath Foundation (free for open-source projects) and Azure Trusted Signing (paid).
+- Code signing: Smart App Control on the dev PC blocks the unsigned Alisha_Read_Aloud.exe. Options include SignPath Foundation (free for open-source projects) and Azure Trusted Signing (paid).
 - Office web add-in: needs HTTPS hosting (planned: GitHub Pages), then sideloading.
 - Install Firefox on the dev PC to test the Firefox extension.
 - Install Inno Setup 6 to build the installer.

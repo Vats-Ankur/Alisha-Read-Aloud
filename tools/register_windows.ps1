@@ -1,14 +1,14 @@
 <#
-Register ALISHA Read-a-Loud with Windows for the current user (no administrator rights needed):
-  * File Explorer: right-click a .txt, .md, .docx or .pdf file > "ALISHA Read-a-Loud"
+Register Alisha Read Aloud with Windows for the current user (no administrator rights needed):
+  * File Explorer: right-click a .txt, .md, .docx or .pdf file > "Alisha Read Aloud"
     (on Windows 11 it is under "Show more options")
-  * Word and classic Outlook: the desktop add-in (right-click "ALISHA Read-a-Loud" and an "Alisha" ribbon group)
+  * Word and classic Outlook: the desktop add-in (right-click "Alisha Read Aloud" and an "Alisha" ribbon group)
   * The launch command the add-in uses to start Alisha when it is not running
   * Optional: start Alisha when you sign in to Windows (-Autostart)
 
 Usage:
   powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1              # from a source checkout
-  powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Exe "C:\...\Alisha_read_a_loud.exe"
+  powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Exe "C:\...\Alisha_Read_Aloud.exe"
   powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Unregister
 Close Word and Outlook first: they load add-ins when they start.
 #>
@@ -23,7 +23,8 @@ $root = Split-Path -Parent $PSScriptRoot
 
 $Clsid = '{5B0C4E1A-7D2F-4C8B-9A31-6E2D8F4A1C55}'
 $ProgId = 'Alisha.OfficeAddin'
-$AppKey = 'HKCU:\Software\ALISHA Read-a-Loud'
+$AppKey = 'HKCU:\Software\Alisha Read Aloud'
+$LegacyAppKey = 'HKCU:\Software\ALISHA Read-a-Loud'   # name used before 0.2.1
 $Extensions = '.txt', '.md', '.docx', '.pdf'
 $OfficeApps = 'Word', 'Outlook'
 $RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -43,10 +44,11 @@ if ($Unregister) {
     Remove-KeyIfPresent "HKCU:\Software\Classes\CLSID\$Clsid"
     Remove-KeyIfPresent "HKCU:\Software\Classes\$ProgId"
     Remove-KeyIfPresent $AppKey
-    if (Get-ItemProperty -LiteralPath $RunKey -Name 'ALISHA Read-a-Loud' -ErrorAction SilentlyContinue) {
-        Remove-ItemProperty -LiteralPath $RunKey -Name 'ALISHA Read-a-Loud'
+    Remove-KeyIfPresent $LegacyAppKey
+    if (Get-ItemProperty -LiteralPath $RunKey -Name 'Alisha Read Aloud' -ErrorAction SilentlyContinue) {
+        Remove-ItemProperty -LiteralPath $RunKey -Name 'Alisha Read Aloud'
     }
-    Write-Output 'ALISHA Read-a-Loud has been unregistered.'
+    Write-Output 'Alisha Read Aloud has been unregistered.'
     return
 }
 
@@ -64,6 +66,7 @@ if ($Exe) {
     $readCommand = "`"$pythonw`" `"$launcher`" --read-file `"%1`""
     $icon = Join-Path $root 'assets\alisha.ico'
 }
+Remove-KeyIfPresent $LegacyAppKey
 New-Item -Path $AppKey -Force | Out-Null
 Set-ItemProperty -LiteralPath $AppKey -Name LaunchExe -Value $launchExe
 Set-ItemProperty -LiteralPath $AppKey -Name LaunchArgs -Value $launchArgs
@@ -73,7 +76,7 @@ New-ItemProperty -LiteralPath $AppKey -Name BridgePort -Value 47821 -PropertyTyp
 # --- File Explorer menu ------------------------------------------------------------------
 foreach ($ext in $Extensions) {
     $verb = "HKCU:\Software\Classes\SystemFileAssociations\$ext\shell\AlishaDictate"
-    Set-Default $verb 'ALISHA Read-a-Loud'
+    Set-Default $verb 'Alisha Read Aloud'
     Set-ItemProperty -LiteralPath $verb -Name Icon -Value $icon
     Set-Default "$verb\command" $readCommand
 }
@@ -85,7 +88,7 @@ if (-not $AddinDll) {
 if (Test-Path -LiteralPath $AddinDll) {
     $AddinDll = (Resolve-Path -LiteralPath $AddinDll).Path
     $clsKey = "HKCU:\Software\Classes\CLSID\$Clsid"
-    Set-Default $clsKey 'ALISHA Read-a-Loud Office add-in'
+    Set-Default $clsKey 'Alisha Read Aloud Office add-in'
     Set-Default "$clsKey\ProgId" $ProgId
     Set-Default "$clsKey\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" ''
     $inproc = "$clsKey\InprocServer32"
@@ -100,7 +103,7 @@ if (Test-Path -LiteralPath $AddinDll) {
     foreach ($app in $OfficeApps) {
         $addin = "HKCU:\Software\Microsoft\Office\$app\Addins\$ProgId"
         New-Item -Path $addin -Force | Out-Null
-        Set-ItemProperty -LiteralPath $addin -Name FriendlyName -Value 'ALISHA Read-a-Loud'
+        Set-ItemProperty -LiteralPath $addin -Name FriendlyName -Value 'Alisha Read Aloud'
         Set-ItemProperty -LiteralPath $addin -Name Description -Value 'Read selected text aloud with Alisha'
         New-ItemProperty -LiteralPath $addin -Name LoadBehavior -Value 3 -PropertyType DWord -Force | Out-Null
     }
@@ -111,7 +114,7 @@ if (Test-Path -LiteralPath $AddinDll) {
 
 # --- Start with Windows (optional) -------------------------------------------------------------
 if ($Autostart) {
-    Set-ItemProperty -LiteralPath $RunKey -Name 'ALISHA Read-a-Loud' -Value "`"$launchExe`" $launchArgs".Trim()
+    Set-ItemProperty -LiteralPath $RunKey -Name 'Alisha Read Aloud' -Value "`"$launchExe`" $launchArgs".Trim()
 }
 
 Write-Output "File Explorer menu: registered for $($Extensions -join ', ')"

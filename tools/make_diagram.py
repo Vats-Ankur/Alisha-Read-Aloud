@@ -94,14 +94,14 @@ def pill(x, y, text) -> None:
 
 def build() -> str:
     board()
-    add(f'<text x="40" y="52" font-family="{FONT}" font-size="30" font-weight="800" fill="{INK}">How ALISHA Read-a-Loud fits together</text>')
+    add(f'<text x="40" y="52" font-family="{FONT}" font-size="30" font-weight="800" fill="{INK}">How Alisha Read Aloud fits together</text>')
     add(f'<text x="42" y="80" font-family="{FONT}" font-size="16" fill="#6B6B78">Every box runs on your own PC. No account, no API key, nothing sent to the cloud.</text>')
 
     # 1. entry points
     frame(40, 130, 340, 600, "1 · Where you start")
     starts = [
         ("Any Windows app", ["floating button after you select,", "or the Ctrl+Alt+A hotkey"]),
-        ("Browser extension", ["right-click › ALISHA Read-a-Loud", "Chrome · Edge · Brave · Firefox"]),
+        ("Browser extension", ["right-click › Alisha Read Aloud", "Chrome · Edge · Brave · Firefox"]),
         ("Word & Outlook", ["desktop add-in: right-click", "menu and an Alisha ribbon group"]),
         ("Office on the web", ["web add-in for Word online", "and the new Outlook"]),
         ("File Explorer", ["right-click a .txt .md", ".docx or .pdf file"]),
@@ -117,7 +117,7 @@ def build() -> str:
         curve(354, y + 49, 470, ey)
 
     # 2. the app
-    frame(790, 130, 770, 470, "2 · ALISHA app (lives in the system tray)")
+    frame(790, 130, 770, 470, "2 · Alisha app (lives in the system tray)")
     sticky(826, 176, 216, 118, PINK, "Text clean-up", ["natural pauses, PDF line", "joins, headings, bullets,", "abbreviations, links"], -0.8)
     sticky(1072, 176, 216, 118, GREEN, "Smart punctuation", ["optional: adds missing", "full stops and commas", "(words never change)"], 0.7, dashed=True)
     sticky(1318, 176, 216, 118, VIOLET, "Kokoro voice", ["Kokoro-82M on ONNX", "Runtime + espeak-ng,", "voice af_heart, 24 kHz"], -0.6)
@@ -150,7 +150,7 @@ def build() -> str:
     add(f'<text x="152" y="835" font-family="{FONT}" font-size="15" fill="#3A3A48">optional, off by default</text>')
 
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
-            f"<title>ALISHA Read-a-Loud architecture</title>" + "".join(out) + "</svg>")
+            f"<title>Alisha Read Aloud architecture</title>" + "".join(out) + "</svg>")
 
 
 def main() -> None:
