@@ -1,13 +1,13 @@
 ; Inno Setup script for ALISHA Read-a-Loud (per-user install, no administrator rights).
-; Build dist\Alisha first (tools\build_exe.ps1), then:
+; Build dist\Alisha_read_a_loud first (tools\build_exe.ps1), then:
 ;   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\alisha.iss
 ; Output: dist\ALISHA-Read-a-Loud-Setup-<version>.exe
-; Sign Alisha.exe, AlishaOfficeAddin.dll and the setup .exe before publishing: Windows Smart App Control
+; Sign Alisha_read_a_loud.exe, AlishaOfficeAddin.dll and the setup .exe before publishing: Windows Smart App Control
 ; blocks unsigned programs.
 
 #define AppName "ALISHA Read-a-Loud"
 #define AppVersion "0.2.0"
-#define AppExe "Alisha.exe"
+#define AppExe "Alisha_read_a_loud.exe"
 
 [Setup]
 AppId={{3F6A2C1B-9D4E-4A7F-B2C8-5E1D0A9F7C33}
@@ -36,7 +36,7 @@ Name: "explorer"; Description: "Add ""ALISHA Read-a-Loud"" to the File Explorer 
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
-Source: "..\dist\Alisha\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "..\dist\Alisha_read_a_loud\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"

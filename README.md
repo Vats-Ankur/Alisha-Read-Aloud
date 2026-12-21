@@ -51,7 +51,7 @@ python -m venv .venv
 | Browser extension | `python tools\build_extension.py` | `dist\extension-chromium`, `dist\extension-firefox` (+ zip files for the stores) |
 | Word/Outlook desktop add-in | `tools\build_office_desktop.ps1` | `dist\office-desktop\AlishaOfficeAddin.dll` (built with the C# compiler included in Windows) |
 | Office web add-in | `python tools\build_office_web.py --base-url https://<host>/office-addin` | `dist\office-web` (host it over HTTPS, e.g. GitHub Pages) |
-| Windows app | `tools\build_exe.ps1` | `dist\Alisha\Alisha.exe` with all of the above beside it |
+| Windows app | `tools\build_exe.ps1` | `dist\Alisha_read_a_loud\Alisha_read_a_loud.exe` with all of the above beside it |
 | Installer | `ISCC.exe installer\alisha.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) | `dist\ALISHA-Read-a-Loud-Setup-<version>.exe` |
 
 ### Installing the parts on your PC (from source)
@@ -64,7 +64,7 @@ python -m venv .venv
 ### Notes
 
 - **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. On the CPU, speech is made about 7× faster than real time.
-- **Code signing:** Windows Smart App Control blocks unsigned programs. Sign `Alisha.exe`, `AlishaOfficeAddin.dll` and the installer before publishing a release.
+- **Code signing:** Windows Smart App Control blocks unsigned programs. Sign `Alisha_read_a_loud.exe`, `AlishaOfficeAddin.dll` and the installer before publishing a release.
 
 ## Project layout
 

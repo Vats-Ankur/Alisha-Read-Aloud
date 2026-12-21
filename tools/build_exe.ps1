@@ -1,4 +1,4 @@
-# Build the Windows app (dist\Alisha\Alisha.exe) with PyInstaller, plus everything the installer ships.
+# Build the Windows app (dist\Alisha_read_a_loud\Alisha_read_a_loud.exe) with PyInstaller, plus everything the installer ships.
 #   powershell -ExecutionPolicy Bypass -File tools\build_exe.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -16,7 +16,7 @@ $collect = @()
 foreach ($pkg in $present.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) { $collect += @('--collect-all', $pkg) }
 
 $ErrorActionPreference = 'Continue'   # PyInstaller logs to stderr
-& $py -m PyInstaller --noconfirm --clean --windowed --name Alisha `
+& $py -m PyInstaller --noconfirm --clean --windowed --name Alisha_read_a_loud `
     --icon (Join-Path $root 'assets\alisha.ico') --distpath dist --workpath build\pyinstaller --specpath build `
     --add-data "$(Join-Path $root 'assets\alisha.ico');assets" --add-data "$(Join-Path $root 'assets\icon64.png');assets" `
     --add-data "$(Join-Path $root 'assets\icon256.png');assets" --add-data "$(Join-Path $root 'assets\icon512.png');assets" `
@@ -25,7 +25,7 @@ $ErrorActionPreference = 'Continue'   # PyInstaller logs to stderr
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
 $ErrorActionPreference = 'Stop'
 
-$app = Join-Path $root 'dist\Alisha'
+$app = Join-Path $root 'dist\Alisha_read_a_loud'
 Copy-Item dist\office-desktop\AlishaOfficeAddin.dll $app -Force
 Copy-Item assets\alisha.ico $app -Force
 Copy-Item tools\register_windows.ps1 $app -Force

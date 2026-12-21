@@ -51,7 +51,7 @@ It does not depend on any cloud AI service. Decisions recorded on 2026-12-20.
 ## Open items
 
 - License: the .exe bundles espeak-ng (GPL-3.0), so GPL-3.0 for the whole project is the simplest compliant choice.
-- Code signing: Smart App Control on the dev PC blocks the unsigned Alisha.exe. Options include SignPath Foundation (free for open-source projects) and Azure Trusted Signing (paid).
+- Code signing: Smart App Control on the dev PC blocks the unsigned Alisha_read_a_loud.exe. Options include SignPath Foundation (free for open-source projects) and Azure Trusted Signing (paid).
 - Office web add-in: needs HTTPS hosting (planned: GitHub Pages), then sideloading.
 - Install Firefox on the dev PC to test the Firefox extension.
 - Install Inno Setup 6 to build the installer.

@@ -8,7 +8,7 @@ Register ALISHA Read-a-Loud with Windows for the current user (no administrator 
 
 Usage:
   powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1              # from a source checkout
-  powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Exe "C:\...\Alisha.exe"
+  powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Exe "C:\...\Alisha_read_a_loud.exe"
   powershell -ExecutionPolicy Bypass -File tools\register_windows.ps1 -Unregister
 Close Word and Outlook first: they load add-ins when they start.
 #>
