@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" alt="ALISHA Read-a-Loud" width="100%"></p>
+
 # ALISHA Read-a-Loud
 
 Select text anywhere in Windows and hear it read aloud in a natural, human-sounding voice.

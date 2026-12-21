@@ -18,6 +18,8 @@ foreach ($pkg in $present.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) 
 $ErrorActionPreference = 'Continue'   # PyInstaller logs to stderr
 & $py -m PyInstaller --noconfirm --clean --windowed --name Alisha `
     --icon (Join-Path $root 'assets\alisha.ico') --distpath dist --workpath build\pyinstaller --specpath build `
+    --add-data "$(Join-Path $root 'assets\alisha.ico');assets" --add-data "$(Join-Path $root 'assets\icon64.png');assets" `
+    --add-data "$(Join-Path $root 'assets\icon256.png');assets" --add-data "$(Join-Path $root 'assets\icon512.png');assets" `
     --exclude-module pytest --exclude-module tkinter `
     @collect run_alisha.pyw
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }

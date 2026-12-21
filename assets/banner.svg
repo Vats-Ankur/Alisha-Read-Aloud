@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 400" width="1280" height="400">
+  <title>ALISHA Read-a-Loud</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17112F"/>
+      <stop offset="1" stop-color="#2A1A55"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.22" cy="0.5" r="0.45">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFC48A"/>
+      <stop offset="1" stop-color="#FF8FB1"/>
+    </linearGradient>
+    <linearGradient id="wavefade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C05CE8" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#C05CE8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="400" fill="url(#sky)"/>
+  <rect width="1280" height="400" fill="url(#halo)"/>
+  <!-- a soft voice wave running across the banner -->
+  <path d="M0 318 C 120 290, 200 346, 320 318 S 520 290, 640 318 S 840 346, 960 318 S 1160 290, 1280 318"
+        fill="none" stroke="url(#wavefade)" stroke-width="3"/>
+  <path d="M0 336 C 140 316, 220 360, 360 336 S 580 314, 720 336 S 940 358, 1080 336 S 1220 320, 1280 330"
+        fill="none" stroke="url(#wavefade)" stroke-width="2" opacity="0.6"/>
+  <!-- logo -->
+  <image x="96" y="80" width="240" height="240" href="logo.svg" xlink:href="logo.svg"/>
+  <!-- wordmark -->
+  <text x="392" y="186" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="88" font-weight="800"
+        fill="#FFFFFF" letter-spacing="6">ALISHA</text>
+  <text x="396" y="240" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="600"
+        fill="url(#warm)" letter-spacing="2">Read-a-Loud</text>
+  <text x="396" y="290" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="24" font-weight="400"
+        fill="#CFC8F5">Select text, right-click, “Alisha dictate”: a natural voice, fully offline.</text>
+</svg>

@@ -24,15 +24,20 @@ using Microsoft.Win32;
 namespace Alisha.OfficeAddin
 {
     // Office's add-in interface (from Extensibility.dll), declared here so no extra DLL is needed.
+    // It must match the type library exactly: `custom` is a SAFEARRAY of VARIANTs. Without that
+    // marshaling hint the .NET runtime corrupts memory on OnConnection and Office crashes.
+    // tools/test_office_addin_com.py checks these calls outside Office.
     [ComImport, Guid("B65AD801-ABAF-11D0-BB8B-00A0C90F2744"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface IDTExtensibility2
     {
         [DispId(1)] void OnConnection([In, MarshalAs(UnmanagedType.IDispatch)] object application, [In] int connectMode,
-                                      [In, MarshalAs(UnmanagedType.IDispatch)] object addInInst, [In] ref Array custom);
-        [DispId(2)] void OnDisconnection([In] int removeMode, [In] ref Array custom);
-        [DispId(3)] void OnAddInsUpdate([In] ref Array custom);
-        [DispId(4)] void OnStartupComplete([In] ref Array custom);
-        [DispId(5)] void OnBeginShutdown([In] ref Array custom);
+                                      [In, MarshalAs(UnmanagedType.IDispatch)] object addInInst,
+                                      [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
+        [DispId(2)] void OnDisconnection([In] int removeMode,
+                                         [In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
+        [DispId(3)] void OnAddInsUpdate([In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
+        [DispId(4)] void OnStartupComplete([In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
+        [DispId(5)] void OnBeginShutdown([In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
     }
 
     // Office's ribbon interface (from office.dll).

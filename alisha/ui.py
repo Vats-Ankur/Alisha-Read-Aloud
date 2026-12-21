@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import logging
+import sys
 import time
+from pathlib import Path
 
-from PySide6.QtCore import QObject, QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QCursor, QFont, QGuiApplication, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -17,19 +19,37 @@ ACCENT = "#7c5cff"
 NO_FOCUS_FLAGS = (Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
 
 
+def assets_dir() -> Path:
+    """assets/ in the source tree, or the copy PyInstaller bundles next to the code."""
+    bundled = getattr(sys, "_MEIPASS", None)
+    return Path(bundled) / "assets" if bundled else Path(__file__).resolve().parent.parent / "assets"
+
+
+_icon: QIcon | None = None
+
+
 def app_icon() -> QIcon:
-    pix = QPixmap(64, 64)
-    pix.fill(Qt.transparent)
-    p = QPainter(pix)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(QColor(ACCENT))
-    p.setPen(Qt.NoPen)
-    p.drawEllipse(2, 2, 60, 60)
-    p.setPen(QColor("white"))
-    p.setFont(QFont("Segoe UI", 30, QFont.Bold))
-    p.drawText(pix.rect(), Qt.AlignCenter, "A")
-    p.end()
-    return QIcon(pix)
+    """The Alisha logo, the same one used by the installer, the extension and the Office add-ins."""
+    global _icon
+    if _icon is None:
+        _icon = QIcon()
+        folder = assets_dir()
+        ico = folder / "alisha.ico"
+        if ico.exists():
+            _icon.addFile(str(ico))
+        for size in (64, 256, 512):
+            png = folder / f"icon{size}.png"
+            if png.exists():
+                _icon.addFile(str(png))
+        if _icon.isNull():                       # assets missing: a plain fallback so the tray still works
+            pix = QPixmap(64, 64)
+            pix.fill(QColor(ACCENT))
+            _icon = QIcon(pix)
+    return _icon
+
+
+def logo_pixmap(size: int) -> QPixmap:
+    return app_icon().pixmap(size, size)
 
 
 # Windows where a drag is never a text selection: desktop, taskbar, File Explorer, start menu.
@@ -97,12 +117,14 @@ class FloatingButton(QWidget):
         super().__init__(None, NO_FOCUS_FLAGS)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        button = QPushButton("🔊  Alisha", self)
+        button = QPushButton("  Alisha", self)
+        button.setIcon(app_icon())
+        button.setIconSize(QSize(18, 18))
         button.setCursor(Qt.PointingHandCursor)
         button.setToolTip("Read the selected text aloud")
         button.setStyleSheet(
-            f"QPushButton{{background:{ACCENT};color:white;border:none;border-radius:13px;"
-            "padding:5px 12px;font:600 10pt 'Segoe UI';}"
+            "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4B2BC9,stop:0.55 #7C5CFF,stop:1 #C05CE8);"
+            "color:white;border:none;border-radius:14px;padding:5px 13px 5px 8px;font:600 10pt 'Segoe UI';}"
             "QPushButton:hover{background:#6a48f5;}")
         button.clicked.connect(self._on_click)
         layout = QHBoxLayout(self)
@@ -154,6 +176,8 @@ class MiniPlayer(QWidget):
             "QPushButton{background:#2e2a40;color:white;border:none;border-radius:8px;"
             "min-width:30px;min-height:28px;font:11pt 'Segoe UI';}"
             f"QPushButton:hover{{background:{ACCENT};}}")
+        self.logo = QLabel()
+        self.logo.setPixmap(logo_pixmap(20))
         self.title = QLabel("Alisha")
         self.title.setStyleSheet(f"color:{ACCENT};font:700 10pt 'Segoe UI';")
         self.progress = QLabel("")
@@ -184,6 +208,7 @@ class MiniPlayer(QWidget):
         controls.addWidget(button("✕", "Hide", self.hide))
 
         header = QHBoxLayout()
+        header.addWidget(self.logo)
         header.addWidget(self.title)
         header.addStretch()
         header.addWidget(self.progress)

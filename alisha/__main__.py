@@ -51,6 +51,8 @@ def run_app() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setQuitOnLastWindowClosed(False)
+    from .ui import app_icon
+    app.setWindowIcon(app_icon())          # settings, dialogs and message boxes show the logo
 
     lock = QLockFile(QDir.temp().filePath("alisha-read-aloud.lock"))
     if not lock.tryLock(100):
