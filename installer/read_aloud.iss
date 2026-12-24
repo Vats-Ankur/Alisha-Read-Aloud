@@ -8,7 +8,7 @@
 #define AppName "Read Aloud"
 ; The version comes from read_aloud/__init__.py: ISCC /DAppVersion=<version> (the release build passes it).
 #ifndef AppVersion
-  #define AppVersion "0.2.2"
+  #define AppVersion "0.2.3"
 #endif
 #define AppPublisher "Ankur Vats"
 #define AppExe "Read_Aloud.exe"

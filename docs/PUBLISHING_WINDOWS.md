@@ -25,7 +25,7 @@ and the app itself show **Ankur Vats** as the publisher and author. This works f
 | Trigger | Result |
 |---|---|
 | Push to `main`, pull request | Tests, then an **unsigned** build as a downloadable artifact |
-| Tag `v*` (for example `v0.2.3`) | The same build, **signed**, plus `SHA256SUMS.txt`, a build-provenance attestation and a **draft** GitHub Release |
+| Tag `v*` (for example `v0.2.4`) | The same build, **signed**, plus `SHA256SUMS.txt`, a build-provenance attestation and a **draft** GitHub Release |
 
 On a tag it asks SignPath to sign twice. You approve each request in SignPath (you get an email):
 
@@ -83,23 +83,23 @@ statement ([PRIVACY.md](../PRIVACY.md)), and a manual approval for every release
 
 ## Making a signed release
 
-`v0.2.1` and `v0.2.2` are unsigned previews, so the first signed release is `v0.2.3` at the earliest.
+`v0.2.1` to `v0.2.3` are unsigned previews, so the first signed release is `v0.2.4` at the earliest.
 
-1. Set the version in **`read_aloud/__init__.py`** (`__version__ = "0.2.3"`). The exe and add-in file
+1. Set the version in **`read_aloud/__init__.py`** (`__version__ = "0.2.4"`). The exe and add-in file
    details, the installer and the browser extension read it from there, and the build fails if the
    tag and this version differ. Also update the fallback `AppVersion` in `installer/read_aloud.iss`,
    used only for local builds.
-2. Write the release notes in `docs/releases/v0.2.3.md` (copy the `v0.2.2` file as a start).
+2. Write the release notes in `docs/releases/v0.2.4.md` (copy the `v0.2.3` file as a start).
 3. Commit, then tag and push:
 
    ```powershell
-   git tag -a v0.2.3 -m "Read Aloud 0.2.3"
-   git push origin main v0.2.3
+   git tag -a v0.2.4 -m "Read Aloud 0.2.4"
+   git push origin main v0.2.4
    ```
 
 4. Approve the two signing requests in SignPath when the emails arrive.
 5. Check the draft under *Releases*, then publish it. Check a download with
-   `Get-AuthenticodeSignature .\Read-Aloud-Setup-0.2.3.exe`: it should say `Valid`.
+   `Get-AuthenticodeSignature .\Read-Aloud-Setup-0.2.4.exe`: it should say `Valid`.
 
 | Release file | What it is |
 |---|---|

@@ -3,6 +3,14 @@ const statusBox = document.getElementById("status");
 const statusText = document.getElementById("status-text");
 const portInput = document.getElementById("port");
 
+// Set when the background script opens this page to report a problem.
+const problem = new URLSearchParams(location.search).get("message");
+if (problem) {
+  const box = document.getElementById("message");
+  box.textContent = problem;
+  box.hidden = false;
+}
+
 async function refresh() {
   const reply = await api.runtime.sendMessage({ type: "status" });
   if (reply?.ok) {
