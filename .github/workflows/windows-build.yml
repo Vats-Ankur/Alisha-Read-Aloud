@@ -81,6 +81,17 @@ jobs:
             "{0}: product '{1}', version '{2}', company '{3}'" -f (Split-Path $f -Leaf), $i.ProductName, $i.ProductVersion, $i.CompanyName
           }
 
+      - name: Register the app and create the Office add-in through COM
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\tools\register_windows.ps1 -Exe "$env:APP_DIR\Read_Aloud.exe"
+          $addin = New-Object -ComObject ReadAloud.OfficeAddin
+          $xml = $addin.GetCustomUI('Microsoft.Word.Document')
+          if ($xml -notmatch 'label="Read Aloud"') { throw 'The ribbon does not show the Read Aloud group.' }
+          "Add-in created; Word ribbon XML is $($xml.Length) characters"
+          .\tools\register_windows.ps1 -Unregister
+
       # --- Round 1: the app's own program files -------------------------------------------------
       - name: Stage the app files to sign
         if: env.SIGN == 'true'
