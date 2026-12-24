@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Alisha Read Aloud for Outlook (new Outlook, Outlook on the web and classic Outlook). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
+<!-- Read Aloud for Outlook (new Outlook, Outlook on the web and classic Outlook). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
@@ -7,10 +7,10 @@
            xsi:type="MailApp">
   <Id>7a3e9b14-2c5d-4e8f-a1b6-c7d8e9f0a2b3</Id>
   <Version>0.2.0.0</Version>
-  <ProviderName>Alisha Read Aloud</ProviderName>
+  <ProviderName>Read Aloud</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Alisha Read Aloud"/>
-  <Description DefaultValue="Hear an email read aloud in a natural voice, made offline by the Alisha Read Aloud app on your PC."/>
+  <DisplayName DefaultValue="Read Aloud"/>
+  <Description DefaultValue="Hear an email read aloud in a natural voice, made offline by the Read Aloud app on your PC."/>
   <IconUrl DefaultValue="{{BASE_URL}}/assets/icon64.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/assets/icon80.png"/>
   <SupportUrl DefaultValue="{{SUPPORT_URL}}"/>
@@ -47,9 +47,9 @@
           <FunctionFile resid="Commands.Url"/>
           <ExtensionPoint xsi:type="MessageReadCommandSurface">
             <OfficeTab id="TabDefault">
-              <Group id="AlishaReadGroup">
+              <Group id="ReadAloudReadGroup">
                 <Label resid="Group.Label"/>
-                <Control xsi:type="Button" id="AlishaReadMessage">
+                <Control xsi:type="Button" id="ReadAloudReadMessage">
                   <Label resid="Read.Label"/>
                   <Supertip>
                     <Title resid="Read.Label"/>
@@ -69,9 +69,9 @@
           </ExtensionPoint>
           <ExtensionPoint xsi:type="MessageComposeCommandSurface">
             <OfficeTab id="TabDefault">
-              <Group id="AlishaComposeGroup">
+              <Group id="ReadAloudComposeGroup">
                 <Label resid="Group.Label"/>
-                <Control xsi:type="Button" id="AlishaReadDraft">
+                <Control xsi:type="Button" id="ReadAloudReadDraft">
                   <Label resid="Read.Label"/>
                   <Supertip>
                     <Title resid="Read.Label"/>
@@ -102,12 +102,12 @@
         <bt:Url id="Commands.Url" DefaultValue="{{BASE_URL}}/commands.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="Alisha Read Aloud"/>
+        <bt:String id="Group.Label" DefaultValue="Read Aloud"/>
         <bt:String id="Read.Label" DefaultValue="Read aloud"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Read.Tip" DefaultValue="Read this email aloud with Alisha."/>
-        <bt:String id="Draft.Tip" DefaultValue="Read the selected text, or the whole draft, aloud with Alisha."/>
+        <bt:String id="Read.Tip" DefaultValue="Read this email aloud."/>
+        <bt:String id="Draft.Tip" DefaultValue="Read the selected text, or the whole draft, aloud."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

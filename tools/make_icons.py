@@ -1,4 +1,4 @@
-"""Render the Alisha logo (assets/logo.svg, plus assets/logo-small.svg for tiny sizes)
+"""Render the Read Aloud logo (assets/logo.svg, plus assets/logo-small.svg for tiny sizes)
 at every size the project needs: app, tray, installer, browser extension and Office add-ins.
 
     .venv\\Scripts\\python.exe tools\\make_icons.py
@@ -76,7 +76,7 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         for size in sizes:
             render(size).save(str(folder / f"icon{size}.png"))
-    write_ico(ASSETS / "alisha.ico", [16, 20, 24, 32, 40, 48, 64, 128, 256])
+    write_ico(ASSETS / "read_aloud.ico", [16, 20, 24, 32, 40, 48, 64, 128, 256])
     write_banner(ASSETS / "banner.png", scale=2)
     print("Icons written.")
 

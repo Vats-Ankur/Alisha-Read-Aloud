@@ -13,7 +13,7 @@ import re
 import urllib.error
 import urllib.request
 
-log = logging.getLogger("alisha")
+log = logging.getLogger("read_aloud")
 
 FALLBACK_MODEL = "qwen2.5:3b"
 PREFERRED_FAMILIES = ("qwen", "llama", "gemma", "mistral", "phi")

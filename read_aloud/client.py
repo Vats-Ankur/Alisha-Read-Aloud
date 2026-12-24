@@ -1,4 +1,4 @@
-"""Talk to a running Alisha from the command line (used by the File Explorer menu)."""
+"""Talk to a running Read Aloud from the command line (used by the File Explorer menu)."""
 
 from __future__ import annotations
 
@@ -19,30 +19,30 @@ def _url(port: int, path: str) -> str:
 def is_running(port: int) -> bool:
     try:
         with urllib.request.urlopen(_url(port, "/status"), timeout=1) as resp:
-            return json.load(resp).get("app") == "alisha"
+            return json.load(resp).get("app") == "read_aloud"
     except (OSError, ValueError):
         return False
 
 
 def start_app() -> None:
-    """Start Alisha in the background: the packaged .exe, or pythonw -m alisha in development."""
+    """Start Read Aloud in the background: the packaged .exe, or pythonw -m read_aloud in development."""
     if getattr(sys, "frozen", False):
         cmd = [sys.executable]
     else:
         from .config import PROJECT_ROOT
         pythonw = sys.executable.replace("python.exe", "pythonw.exe")
-        cmd = [pythonw, str(PROJECT_ROOT / "run_alisha.pyw")]
+        cmd = [pythonw, str(PROJECT_ROOT / "run_read_aloud.pyw")]
     subprocess.Popen(cmd, creationflags=DETACHED, close_fds=True)
 
 
 def send_text(text: str, port: int, source: str = "explorer", wait_s: float = 40) -> None:
-    """Send text to Alisha, starting the app first if it is not running."""
+    """Send text to Read Aloud, starting the app first if it is not running."""
     if not is_running(port):
         start_app()
         end = time.monotonic() + wait_s
         while not is_running(port):
             if time.monotonic() > end:
-                raise RuntimeError("Alisha did not start in time.")
+                raise RuntimeError("Read Aloud did not start in time.")
             time.sleep(0.5)
     data = json.dumps({"text": text, "source": source}).encode("utf-8")
     req = urllib.request.Request(_url(port, "/speak"), data=data, headers={"Content-Type": "application/json"})
@@ -56,4 +56,4 @@ def send_text(text: str, port: int, source: str = "explorer", wait_s: float = 40
             if exc.code != 503:
                 raise
         time.sleep(0.5)
-    raise RuntimeError("Alisha is running but did not accept the text.")
+    raise RuntimeError("Read Aloud is running but did not accept the text.")

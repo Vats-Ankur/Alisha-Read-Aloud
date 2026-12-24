@@ -5,7 +5,7 @@
 The add-in's pages must be served over HTTPS (Office's rule). The simplest free host is
 GitHub Pages: publish dist/office-web/ there, then sideload manifest.word.xml in Word and
 manifest.outlook.xml in Outlook. Put the base URL's origin (e.g. https://<user>.github.io)
-into Alisha's Settings > Office web add-in host, so the app accepts its requests.
+into Read Aloud's Settings > Office web add-in host, so the app accepts its requests.
 """
 
 import argparse
@@ -36,7 +36,7 @@ def main() -> None:
         ElementTree.fromstring(text.encode("utf-8"))      # fail early on malformed XML
         (OUT / name).write_text(text, encoding="utf-8")
     origin = f"{urlparse(base).scheme}://{urlparse(base).netloc}"
-    print(f"Built {OUT}\nAdd-in host to enter in Alisha's settings: {origin}")
+    print(f"Built {OUT}\nAdd-in host to enter in Read Aloud's settings: {origin}")
 
 
 if __name__ == "__main__":

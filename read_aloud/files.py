@@ -54,7 +54,7 @@ def extract_text(path: str | Path) -> str:
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix not in SUPPORTED:
-        raise ValueError(f"Alisha cannot read {suffix or 'this'} files. Supported: {', '.join(sorted(SUPPORTED))}")
+        raise ValueError(f"Read Aloud cannot read {suffix or 'this'} files. Supported: {', '.join(sorted(SUPPORTED))}")
     if suffix == ".docx":
         text = _read_docx(path)
     elif suffix == ".pdf":

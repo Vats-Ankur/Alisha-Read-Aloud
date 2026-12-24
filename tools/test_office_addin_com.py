@@ -16,7 +16,7 @@ from comtypes.automation import IDispatch
 ADDIN_TLB = r"C:\Program Files\Common Files\DESIGNER\MSADDNDR.OLB"
 # The Office type library (registered by every Office install): Microsoft Office 16.0 Object Library.
 MSO = ("{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}", 2, 8)
-PROGID = "Alisha.OfficeAddin"
+PROGID = "ReadAloud.OfficeAddin"
 
 
 def main() -> int:

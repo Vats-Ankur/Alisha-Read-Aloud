@@ -1,4 +1,4 @@
-from alisha.text_prep import PAUSE_HEADING, PAUSE_PARAGRAPH, PAUSE_QUESTION, prepare
+from read_aloud.text_prep import PAUSE_HEADING, PAUSE_PARAGRAPH, PAUSE_QUESTION, prepare
 
 
 def texts(raw):

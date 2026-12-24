@@ -17,8 +17,8 @@ from .files import SUPPORTED, extract_text
 from .reader import Listener, Reader
 from .ui import FloatingButton, MiniPlayer, SelectionWatcher, app_icon
 
-log = logging.getLogger("alisha")
-PREVIEW_TEXT = "Hello, I'm Alisha. This is how I will sound when I read for you."
+log = logging.getLogger("read_aloud")
+PREVIEW_TEXT = "Hello, this is Read Aloud. This is how I will sound when I read for you."
 
 
 class Signals(QObject):
@@ -37,7 +37,7 @@ class Signals(QObject):
     download_progress = Signal(int)
 
 
-class AlishaApp(QObject):
+class ReadAloudApp(QObject):
     def __init__(self, app: QApplication):
         super().__init__()
         self.app = app
@@ -139,11 +139,11 @@ class AlishaApp(QObject):
     def _ask_download(self) -> None:
         answer = QMessageBox.question(
             None, APP_NAME,
-            "Alisha needs its voice model before it can read (about 340 MB, downloaded once from "
+            "Read Aloud needs its voice model before it can read (about 340 MB, downloaded once from "
             "Hugging Face and checked for integrity). After that it works fully offline.\n\nDownload it now?")
         if answer != QMessageBox.Yes:
             self.tray.setToolTip(f"{APP_NAME}: voice model not installed")
-            self._notify("The voice model is not installed. Restart Alisha to download it.")
+            self._notify("The voice model is not installed. Restart Read Aloud to download it.")
             return
         self.player.show_sentence(-1, 0, "Downloading the voice model…")
         self.player.progress.setText("0%")
@@ -153,7 +153,7 @@ class AlishaApp(QObject):
                 models.download(models_dir(), lambda pct, name: self.sig.download_progress.emit(pct))
             except Exception as exc:
                 log.exception("model download failed")
-                self.sig.error.emit(f"Download failed: {exc}. Restart Alisha to try again.")
+                self.sig.error.emit(f"Download failed: {exc}. Restart Read Aloud to try again.")
                 return
             self._load_engine()
         threading.Thread(target=work, daemon=True).start()
@@ -293,7 +293,7 @@ class AlishaApp(QObject):
             self.settings.save()
             self._apply_settings()
             if self.settings.office_addin_origin != old_origin:
-                self._notify("Restart Alisha for the new Office add-in host to take effect.")
+                self._notify("Restart Read Aloud for the new Office add-in host to take effect.")
             if self.settings.smart_punctuation and not old_smart:
                 threading.Thread(target=self._warm_ollama, daemon=True).start()
         self._settings_dialog = None

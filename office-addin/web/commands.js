@@ -1,12 +1,12 @@
 // Ribbon and right-click commands. Each must call event.completed() when done.
 
-/* global Office, alishaRead, wordSelectionText, mailItemText, mailNotify */
+/* global Office, readAloudText, wordSelectionText, mailItemText, mailNotify */
 
 async function readSelection(event) {
   try {
-    await alishaRead(wordSelectionText, "word-web");
+    await readAloudText(wordSelectionText, "word-web");
   } catch (error) {
-    console.warn("Alisha:", error.message);
+    console.warn("Read Aloud:", error.message);
   } finally {
     event.completed();
   }
@@ -14,8 +14,8 @@ async function readSelection(event) {
 
 async function readItem(event) {
   try {
-    await alishaRead(mailItemText, "outlook-web");
-    mailNotify("Alisha is reading this message.");
+    await readAloudText(mailItemText, "outlook-web");
+    mailNotify("Read Aloud is reading this message.");
   } catch (error) {
     mailNotify(error.message);
   } finally {

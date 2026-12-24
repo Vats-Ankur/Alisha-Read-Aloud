@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Alisha Read Aloud for Word (desktop, Mac and Word on the web). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
+<!-- Read Aloud for Word (desktop, Mac and Word on the web). {{BASE_URL}} is filled in by tools/build_office_web.py. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
@@ -7,10 +7,10 @@
            xsi:type="TaskPaneApp">
   <Id>0d6f1c2e-4b7a-4f53-9c1e-8a2b3c4d5e61</Id>
   <Version>0.2.0.0</Version>
-  <ProviderName>Alisha Read Aloud</ProviderName>
+  <ProviderName>Read Aloud</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Alisha Read Aloud"/>
-  <Description DefaultValue="Right-click text and choose Alisha Read Aloud to hear it in a natural voice, made offline by the Alisha Read Aloud app on your PC."/>
+  <DisplayName DefaultValue="Read Aloud"/>
+  <Description DefaultValue="Right-click text and choose Read Aloud to hear it in a natural voice, made offline by the Read Aloud app on your PC."/>
   <IconUrl DefaultValue="{{BASE_URL}}/assets/icon32.png"/>
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/assets/icon64.png"/>
   <SupportUrl DefaultValue="{{SUPPORT_URL}}"/>
@@ -28,14 +28,14 @@
           <FunctionFile resid="Commands.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
-              <Group id="AlishaGroup">
+              <Group id="ReadAloudGroup">
                 <Label resid="Group.Label"/>
                 <Icon>
                   <bt:Image size="16" resid="Icon.16"/>
                   <bt:Image size="32" resid="Icon.32"/>
                   <bt:Image size="80" resid="Icon.80"/>
                 </Icon>
-                <Control xsi:type="Button" id="AlishaReadButton">
+                <Control xsi:type="Button" id="ReadAloudReadButton">
                   <Label resid="Read.Label"/>
                   <Supertip>
                     <Title resid="Read.Label"/>
@@ -50,7 +50,7 @@
                     <FunctionName>readSelection</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="AlishaPaneButton">
+                <Control xsi:type="Button" id="ReadAloudPaneButton">
                   <Label resid="Pane.Label"/>
                   <Supertip>
                     <Title resid="Pane.Label"/>
@@ -62,7 +62,7 @@
                     <bt:Image size="80" resid="Icon.80"/>
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>AlishaPane</TaskpaneId>
+                    <TaskpaneId>ReadAloudPane</TaskpaneId>
                     <SourceLocation resid="Taskpane.Url"/>
                   </Action>
                 </Control>
@@ -71,7 +71,7 @@
           </ExtensionPoint>
           <ExtensionPoint xsi:type="ContextMenu">
             <OfficeMenu id="ContextMenuText">
-              <Control xsi:type="Button" id="AlishaDictateMenu">
+              <Control xsi:type="Button" id="ReadAloudContextMenu">
                 <Label resid="Dictate.Label"/>
                 <Supertip>
                   <Title resid="Dictate.Label"/>
@@ -102,14 +102,14 @@
         <bt:Url id="Taskpane.Url" DefaultValue="{{BASE_URL}}/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="Alisha Read Aloud"/>
+        <bt:String id="Group.Label" DefaultValue="Read Aloud"/>
         <bt:String id="Read.Label" DefaultValue="Read aloud"/>
-        <bt:String id="Pane.Label" DefaultValue="Alisha panel"/>
-        <bt:String id="Dictate.Label" DefaultValue="Alisha Read Aloud"/>
+        <bt:String id="Pane.Label" DefaultValue="Read Aloud panel"/>
+        <bt:String id="Dictate.Label" DefaultValue="Read Aloud"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Read.Tip" DefaultValue="Read the selected text (or the paragraph at the cursor) aloud with Alisha."/>
-        <bt:String id="Pane.Tip" DefaultValue="Open the Alisha panel to read the selection or the whole document."/>
+        <bt:String id="Read.Tip" DefaultValue="Read the selected text (or the paragraph at the cursor) aloud."/>
+        <bt:String id="Pane.Tip" DefaultValue="Open the Read Aloud panel to read the selection or the whole document."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alisha Read Aloud</title>
+<title>Read Aloud</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="alisha-office.js"></script>
+<script src="read-aloud-office.js"></script>
 <style>
   body { font: 14px "Segoe UI", system-ui, sans-serif; margin: 0; color: #1f1d2b; }
   header { background: #7c5cff; color: #fff; padding: 12px 16px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<header><img src="assets/icon32.png" alt="">Alisha Read Aloud</header>
+<header><img src="assets/icon32.png" alt="">Read Aloud</header>
 <main>
   <p id="status"><span class="dot"></span><span id="status-text">Checking…</span></p>
   <button id="read-selection" class="primary">Read selection</button>
@@ -33,20 +33,20 @@
   <button id="stop">Stop</button>
   <p id="message"></p>
   <label>Local port <input id="port" type="number" min="1024" max="65535"></label>
-  <p class="hint">The text is sent only to the Alisha app on this PC, which makes the speech offline.</p>
+  <p class="hint">The text is sent only to the Read Aloud app on this PC, which makes the speech offline.</p>
 </main>
 <script>
-/* global Office, alishaStatus, alishaPost, alishaRead, wordSelectionText, wordDocumentText, mailItemText, ALISHA_PORT_KEY, alishaPort */
+/* global Office, readAloudStatus, readAloudPost, readAloudText, wordSelectionText, wordDocumentText, mailItemText, READ_ALOUD_PORT_KEY, readAloudPort */
 const $ = (id) => document.getElementById(id);
 
 async function refresh() {
   try {
-    const s = await alishaStatus();
+    const s = await readAloudStatus();
     $("status").className = "ok";
-    $("status-text").textContent = `Alisha ${s.version} is running.`;
+    $("status-text").textContent = `Read Aloud ${s.version} is running.`;
   } catch (_) {
     $("status").className = "bad";
-    $("status-text").textContent = "Alisha is not running on this PC.";
+    $("status-text").textContent = "Read Aloud is not running on this PC.";
   }
 }
 
@@ -60,11 +60,11 @@ Office.onReady((info) => {
   const isMail = info.host === Office.HostType.Outlook;
   $("read-selection").textContent = isMail ? "Read this message" : "Read selection";
   $("read-all").hidden = isMail;
-  $("read-selection").onclick = () => run(() => alishaRead(isMail ? mailItemText : wordSelectionText, isMail ? "outlook-web" : "word-web"));
-  $("read-all").onclick = () => run(() => alishaRead(wordDocumentText, "word-web"));
-  $("stop").onclick = () => run(() => alishaPost("/control", { action: "stop" }));
-  $("port").value = alishaPort();
-  $("port").onchange = () => { localStorage.setItem(ALISHA_PORT_KEY, $("port").value); refresh(); };
+  $("read-selection").onclick = () => run(() => readAloudText(isMail ? mailItemText : wordSelectionText, isMail ? "outlook-web" : "word-web"));
+  $("read-all").onclick = () => run(() => readAloudText(wordDocumentText, "word-web"));
+  $("stop").onclick = () => run(() => readAloudPost("/control", { action: "stop" }));
+  $("port").value = readAloudPort();
+  $("port").onchange = () => { localStorage.setItem(READ_ALOUD_PORT_KEY, $("port").value); refresh(); };
   refresh();
 });
 </script>

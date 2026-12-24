@@ -22,7 +22,7 @@ VOICE_DIR = MODELS_DIR / "voices"
 VOICES_NPZ = MODELS_DIR / "voices-en-female.npz"
 OUT_DIR = ROOT / "samples"
 
-SAMPLE_TEXT = """Hello, I'm Alisha. Select any text, right-click, and I'll read it aloud for you.
+SAMPLE_TEXT = """Hello, this is Read Aloud. Select any text, right-click, and I'll read it aloud for you.
 
 I pause at commas, stop at full stops, and take a short breath between paragraphs. Did you notice how my voice rises when I ask a question?
 
@@ -72,7 +72,7 @@ def write_page(rows: list[tuple[str, str, float, float]]) -> None:
         )
     text_html = "".join(f"<p>{html.escape(p)}</p>" for p in SAMPLE_TEXT.split("\n\n"))
     page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Alisha voice samples</title>
+<html lang="en"><head><meta charset="utf-8"><title>Read Aloud voice samples</title>
 <style>
 body{{font-family:Segoe UI,system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1d1d1f;background:#fafafa}}
 h1{{margin-bottom:.2rem}} .lead{{color:#555}}
@@ -82,8 +82,8 @@ blockquote{{background:#fff;border-left:4px solid #7c5cff;margin:1rem 0;padding:
 .card h2{{font-size:1.05rem;margin:.2rem 0}} .card p{{font-size:.85rem;color:#666;margin:.2rem 0 .6rem}}
 audio{{width:100%}}
 </style></head><body>
-<h1>Alisha voice samples</h1>
-<p class="lead">Every voice reads the same text. Pick the one you want as Alisha's default.</p>
+<h1>Read Aloud voice samples</h1>
+<p class="lead">Every voice reads the same text. Pick the one you want as Read Aloud's default.</p>
 <blockquote>{text_html}</blockquote>
 <div class="grid">{''.join(cards)}</div>
 </body></html>"""

@@ -1,34 +1,34 @@
-// Alisha Read Aloud Office web add-in: shared code for the task pane and the ribbon/right-click commands.
-// Reads text from Word or Outlook and sends it to the Alisha app on this PC (127.0.0.1 only).
+// Read Aloud Office web add-in: shared code for the task pane and the ribbon/right-click commands.
+// Reads text from Word or Outlook and sends it to the Read Aloud app on this PC (127.0.0.1 only).
 
 /* global Office, Word */
 
-const ALISHA_PORT_KEY = "alishaPort";
-const ALISHA_DEFAULT_PORT = 47821;
+const READ_ALOUD_PORT_KEY = "readAloudPort";
+const READ_ALOUD_DEFAULT_PORT = 47821;
 
-function alishaPort() {
-  const saved = Number(globalThis.localStorage?.getItem(ALISHA_PORT_KEY));
-  return Number.isInteger(saved) && saved > 1023 ? saved : ALISHA_DEFAULT_PORT;
+function readAloudPort() {
+  const saved = Number(globalThis.localStorage?.getItem(READ_ALOUD_PORT_KEY));
+  return Number.isInteger(saved) && saved > 1023 ? saved : READ_ALOUD_DEFAULT_PORT;
 }
 
-async function alishaPost(path, body) {
+async function readAloudPost(path, body) {
   let response;
   try {
-    response = await fetch(`http://127.0.0.1:${alishaPort()}${path}`, {
+    response = await fetch(`http://127.0.0.1:${readAloudPort()}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
   } catch (_) {
-    throw new Error("Alisha is not running on this PC. Start Alisha Read Aloud and try again.");
+    throw new Error("Read Aloud is not running on this PC. Start it and try again.");
   }
-  if (response.status === 503) throw new Error("Alisha is still loading its voice. Try again in a moment.");
-  if (!response.ok) throw new Error(`Alisha refused the request (HTTP ${response.status}).`);
+  if (response.status === 503) throw new Error("Read Aloud is still loading its voice. Try again in a moment.");
+  if (!response.ok) throw new Error(`Read Aloud refused the request (HTTP ${response.status}).`);
   return response.json();
 }
 
-async function alishaStatus() {
-  const response = await fetch(`http://127.0.0.1:${alishaPort()}/status`);
+async function readAloudStatus() {
+  const response = await fetch(`http://127.0.0.1:${readAloudPort()}/status`);
   return response.json();
 }
 
@@ -80,7 +80,7 @@ async function mailItemText() {
 
 function mailNotify(message) {
   const item = Office.context.mailbox?.item;
-  item?.notificationMessages?.replaceAsync("alisha", {
+  item?.notificationMessages?.replaceAsync("read_aloud", {
     type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
     message: message.slice(0, 150),
     icon: "Icon.16",
@@ -88,8 +88,8 @@ function mailNotify(message) {
   });
 }
 
-async function alishaRead(getText, source) {
+async function readAloudText(getText, source) {
   const text = await getText();
   if (!text.trim()) throw new Error("There is no text to read.");
-  await alishaPost("/speak", { text, source });
+  await readAloudPost("/speak", { text, source });
 }

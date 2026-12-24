@@ -60,13 +60,13 @@ class SettingsDialog(QDialog):
         # Reading
         self.hotkey = QLineEdit(settings.hotkey)
         self.hotkey.setPlaceholderText("e.g. Ctrl+Alt+A")
-        self.floating = QCheckBox("Show the Alisha button after selecting text")
+        self.floating = QCheckBox("Show the Read Aloud button after selecting text")
         self.floating.setChecked(settings.floating_button)
         read_box = QGroupBox("Reading")
         read_form = QFormLayout(read_box)
         read_form.addRow("Hotkey", self.hotkey)
         read_form.addRow(self.floating)
-        read_form.addRow(QLabel("<small>A new hotkey takes effect after restarting Alisha.</small>"))
+        read_form.addRow(QLabel("<small>A new hotkey takes effect after restarting Read Aloud.</small>"))
 
         # Smart punctuation
         self.smart = QCheckBox("Smart punctuation (uses Ollama on this PC)")
@@ -101,7 +101,7 @@ class SettingsDialog(QDialog):
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
         about = QLabel(f"<small>{APP_NAME} {__version__} · by {AUTHOR} · free and open source (GPL-3.0) · "
-                       f'<a href="https://github.com/Vats-Ankur/Alisha-Read-Aloud">GitHub</a></small>')
+                       f'<a href="https://github.com/Vats-Ankur/Read-Aloud">GitHub</a></small>')
         about.setOpenExternalLinks(True)
         layout = QVBoxLayout(self)
         for w in (voice_box, read_box, smart_box, office_box, about, buttons):

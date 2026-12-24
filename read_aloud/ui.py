@@ -1,4 +1,4 @@
-"""Widgets: the floating "Alisha" button, the mini player, the app icon and the selection watcher."""
+"""Widgets: the floating "Read Aloud" button, the mini player, the app icon and the selection watcher."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from . import winapi
 from .config import Settings
 
-log = logging.getLogger("alisha")
+log = logging.getLogger("read_aloud")
 ACCENT = "#7c5cff"
 NO_FOCUS_FLAGS = (Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
 
@@ -29,12 +29,12 @@ _icon: QIcon | None = None
 
 
 def app_icon() -> QIcon:
-    """The Alisha logo, the same one used by the installer, the extension and the Office add-ins."""
+    """The Read Aloud logo, the same one used by the installer, the extension and the Office add-ins."""
     global _icon
     if _icon is None:
         _icon = QIcon()
         folder = assets_dir()
-        ico = folder / "alisha.ico"
+        ico = folder / "read_aloud.ico"
         if ico.exists():
             _icon.addFile(str(ico))
         for size in (64, 256, 512):
@@ -117,7 +117,7 @@ class FloatingButton(QWidget):
         super().__init__(None, NO_FOCUS_FLAGS)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        button = QPushButton("  Alisha", self)
+        button = QPushButton("  Read Aloud", self)
         button.setIcon(app_icon())
         button.setIconSize(QSize(18, 18))
         button.setCursor(Qt.PointingHandCursor)
@@ -178,7 +178,7 @@ class MiniPlayer(QWidget):
             f"QPushButton:hover{{background:{ACCENT};}}")
         self.logo = QLabel()
         self.logo.setPixmap(logo_pixmap(20))
-        self.title = QLabel("Alisha")
+        self.title = QLabel("Read Aloud")
         self.title.setStyleSheet(f"color:{ACCENT};font:700 10pt 'Segoe UI';")
         self.progress = QLabel("")
         self.progress.setStyleSheet("color:#9a95b8;font:9pt 'Segoe UI';")

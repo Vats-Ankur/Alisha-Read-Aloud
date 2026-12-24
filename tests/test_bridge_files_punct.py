@@ -6,7 +6,7 @@ import zipfile
 
 import pytest
 
-from alisha import bridge, files, smart_punct
+from read_aloud import bridge, files, smart_punct
 
 
 # --- bridge ---------------------------------------------------------------------
@@ -35,7 +35,7 @@ def post(path, body, headers=None):
 
 def test_status(server):
     with urllib.request.urlopen("http://127.0.0.1:47899/status", timeout=3) as resp:
-        assert json.load(resp)["app"] == "alisha"
+        assert json.load(resp)["app"] == "read_aloud"
 
 
 def test_speak_from_local_program_and_extension(server):

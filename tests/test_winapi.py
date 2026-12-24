@@ -1,6 +1,6 @@
 import pytest
 
-from alisha import winapi
+from read_aloud import winapi
 
 
 def test_parse_hotkey():
@@ -20,8 +20,8 @@ def test_clipboard_snapshot_and_restore_round_trip():
     original = winapi._snapshot()
     assert original is not None
     try:
-        winapi._restore([(winapi.CF_UNICODETEXT, "alisha test\0".encode("utf-16-le"))])
-        assert winapi.read_clipboard_text() == "alisha test"
+        winapi._restore([(winapi.CF_UNICODETEXT, "read_aloud test\0".encode("utf-16-le"))])
+        assert winapi.read_clipboard_text() == "read_aloud test"
     finally:
         winapi._restore(original)
     assert winapi._snapshot() is not None

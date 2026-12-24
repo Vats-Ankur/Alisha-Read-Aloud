@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Alisha Read Aloud",
-  "short_name": "Alisha",
-  "version": "0.2.1",
-  "description": "Right-click selected text and choose \"Alisha Read Aloud\" to hear it in a natural voice. Works with the free Alisha Read Aloud app; all speech is made offline on your PC.",
+  "name": "Read Aloud",
+  "short_name": "Read Aloud",
+  "version": "0.2.2",
+  "description": "Right-click selected text and choose \"Read Aloud\" to hear it in a natural voice. Works with the free Read Aloud app; all speech is made offline on your PC.",
   "permissions": ["contextMenus", "scripting", "activeTab", "storage"],
   "host_permissions": ["http://127.0.0.1/*"],
   "action": {
-    "default_title": "Alisha Read Aloud",
+    "default_title": "Read Aloud",
     "default_popup": "popup.html",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
   },

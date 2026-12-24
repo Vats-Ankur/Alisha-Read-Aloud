@@ -15,18 +15,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "browser-extension" / "src"
 DIST = ROOT / "dist"
-# Kept from the first release name: changing a Firefox add-on ID would make it a different add-on.
-FIREFOX_ID = "alisha-read-a-loud@vats-ankur.github.io"
+# Do not change this once the add-on is on addons.mozilla.org: a new ID is a different add-on.
+FIREFOX_ID = "read-aloud@vats-ankur.github.io"
 
 
 def app_version() -> str:
-    text = (ROOT / "alisha" / "__init__.py").read_text(encoding="utf-8")
+    text = (ROOT / "read_aloud" / "__init__.py").read_text(encoding="utf-8")
     return re.search(r'__version__ = "([^"]+)"', text).group(1)
 
 
 def manifest(target: str) -> dict:
     m = json.loads((ROOT / "browser-extension" / "manifest.base.json").read_text(encoding="utf-8"))
-    m["version"] = app_version()  # alisha/__init__.py is the one place the version is set
+    m["version"] = app_version()  # read_aloud/__init__.py is the one place the version is set
     if target == "chromium":
         m["background"] = {"service_worker": "background.js"}
         m["minimum_chrome_version"] = "116"
@@ -45,7 +45,7 @@ def build(target: str) -> Path:
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(SRC, out)
     (out / "manifest.json").write_text(json.dumps(manifest(target), indent=2), encoding="utf-8")
-    archive = DIST / f"alisha-extension-{target}.zip"
+    archive = DIST / f"read-aloud-extension-{target}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for file in sorted(out.rglob("*")):
             if file.is_file():

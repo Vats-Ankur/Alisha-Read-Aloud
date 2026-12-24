@@ -1,4 +1,4 @@
-# Build the Windows app (dist\Alisha_Read_Aloud\Alisha_Read_Aloud.exe) with PyInstaller, plus everything the installer ships.
+# Build the Windows app (dist\Read_Aloud\Read_Aloud.exe) with PyInstaller, plus everything the installer ships.
 #   powershell -ExecutionPolicy Bypass -File tools\build_exe.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -15,8 +15,8 @@ $present = & $py -c "import importlib.util as u; print(' '.join(p for p in ('kok
 $collect = @()
 foreach ($pkg in $present.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) { $collect += @('--collect-all', $pkg) }
 
-# Windows file details (Properties > Details): product, publisher and version, from alisha/__init__.py.
-$version = & $py -c "import alisha; print(alisha.__version__)"
+# Windows file details (Properties > Details): product, publisher and version, from read_aloud/__init__.py.
+$version = & $py -c "import read_aloud; print(read_aloud.__version__)"
 $v4 = (($version.Split('.') + @('0', '0', '0', '0'))[0..3] | ForEach-Object { [int]$_ }) -join ', '
 New-Item -ItemType Directory -Force build | Out-Null
 $versionFile = Join-Path $root 'build\version_info.txt'
@@ -26,12 +26,12 @@ VSVersionInfo(
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'Ankur Vats'),
-      StringStruct('FileDescription', 'Alisha Read Aloud'),
+      StringStruct('FileDescription', 'Read Aloud'),
       StringStruct('FileVersion', '$version'),
-      StringStruct('InternalName', 'Alisha_Read_Aloud'),
+      StringStruct('InternalName', 'Read_Aloud'),
       StringStruct('LegalCopyright', 'Copyright (C) 2026 Ankur Vats. GPL-3.0.'),
-      StringStruct('OriginalFilename', 'Alisha_Read_Aloud.exe'),
-      StringStruct('ProductName', 'Alisha Read Aloud'),
+      StringStruct('OriginalFilename', 'Read_Aloud.exe'),
+      StringStruct('ProductName', 'Read Aloud'),
       StringStruct('ProductVersion', '$version')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
@@ -39,21 +39,21 @@ VSVersionInfo(
 "@ | Set-Content -Encoding utf8 $versionFile
 
 $ErrorActionPreference = 'Continue'   # PyInstaller logs to stderr
-& $py -m PyInstaller --noconfirm --clean --windowed --name Alisha_Read_Aloud `
-    --icon (Join-Path $root 'assets\alisha.ico') --version-file $versionFile --distpath dist --workpath build\pyinstaller --specpath build `
-    --add-data "$(Join-Path $root 'assets\alisha.ico');assets" --add-data "$(Join-Path $root 'assets\icon64.png');assets" `
+& $py -m PyInstaller --noconfirm --clean --windowed --name Read_Aloud `
+    --icon (Join-Path $root 'assets\read_aloud.ico') --version-file $versionFile --distpath dist --workpath build\pyinstaller --specpath build `
+    --add-data "$(Join-Path $root 'assets\read_aloud.ico');assets" --add-data "$(Join-Path $root 'assets\icon64.png');assets" `
     --add-data "$(Join-Path $root 'assets\icon256.png');assets" --add-data "$(Join-Path $root 'assets\icon512.png');assets" `
     --exclude-module pytest --exclude-module tkinter `
-    @collect run_alisha.pyw
+    @collect run_read_aloud.pyw
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
 $ErrorActionPreference = 'Stop'
 
-$app = Join-Path $root 'dist\Alisha_Read_Aloud'
-Copy-Item dist\office-desktop\AlishaOfficeAddin.dll $app -Force
-Copy-Item assets\alisha.ico $app -Force
+$app = Join-Path $root 'dist\Read_Aloud'
+Copy-Item dist\office-desktop\ReadAloudOfficeAddin.dll $app -Force
+Copy-Item assets\read_aloud.ico $app -Force
 Copy-Item tools\register_windows.ps1 $app -Force
 New-Item -ItemType Directory -Force (Join-Path $app 'browser-extension') | Out-Null
-Copy-Item dist\alisha-extension-*.zip (Join-Path $app 'browser-extension') -Force
+Copy-Item dist\read-aloud-extension-*.zip (Join-Path $app 'browser-extension') -Force
 Copy-Item -Recurse -Force dist\extension-chromium (Join-Path $app 'browser-extension\chromium')
 Copy-Item -Recurse -Force dist\extension-firefox (Join-Path $app 'browser-extension\firefox')
 

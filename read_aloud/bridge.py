@@ -1,13 +1,13 @@
 """Local bridge: lets the browser extension, the Office add-ins and the File Explorer menu
-send text to the running Alisha app.
+send text to the running Read Aloud app.
 
 It listens on 127.0.0.1 only. Requests made from a web page carry that page's Origin,
 and are refused unless the origin is a browser extension or the configured Office
-add-in host. That way, a website you visit cannot make Alisha speak. The Host header
+add-in host. That way, a website you visit cannot make Read Aloud speak. The Host header
 is checked too, which blocks DNS-rebinding tricks.
 
 API (JSON):
-    GET  /status                     -> {"app": "alisha", "version": ..., "state": ...}
+    GET  /status                     -> {"app": "read_aloud", "version": ..., "state": ...}
     POST /speak    {"text": "..."}   -> starts reading the text
     POST /control  {"action": "pause" | "stop" | "skip"}
 """
@@ -22,7 +22,7 @@ from typing import Callable
 
 from . import __version__
 
-log = logging.getLogger("alisha")
+log = logging.getLogger("read_aloud")
 DEFAULT_PORT = 47821
 MAX_BODY = 4 * 1024 * 1024
 EXTENSION_SCHEMES = ("chrome-extension://", "moz-extension://", "extension://")
@@ -47,7 +47,7 @@ def host_allowed(host: str | None, port: int) -> bool:
 
 def make_handler(handlers: Handlers, port: int, office_origins: tuple[str, ...]):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "Alisha"
+        server_version = "ReadAloud"
 
         def log_message(self, fmt, *args):  # keep request text out of logs
             pass
@@ -66,13 +66,25 @@ def make_handler(handlers: Handlers, port: int, office_origins: tuple[str, ...])
             self.end_headers()
             self.wfile.write(data)
 
+        def _discard_body(self) -> None:
+            """Read and drop a refused request's body. Closing with unread data makes Windows reset
+            the connection, and the caller would see a network error instead of the refusal."""
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return
+            if 0 < length <= MAX_BODY:
+                self.rfile.read(length)
+
         def _check(self) -> bool:
             origin = self.headers.get("Origin")
             if not host_allowed(self.headers.get("Host"), port):
+                self._discard_body()
                 self.send_error(403, "Bad host")
                 return False
             if not origin_allowed(origin, office_origins):
                 log.warning("bridge: refused request from origin %s", origin)
+                self._discard_body()
                 self.send_error(403, "Origin not allowed")
                 return False
             return True
@@ -92,7 +104,7 @@ def make_handler(handlers: Handlers, port: int, office_origins: tuple[str, ...])
             if not self._check():
                 return
             if self.path == "/status":
-                self._reply(200, {"app": "alisha", "version": __version__, "state": handlers.state()})
+                self._reply(200, {"app": "read_aloud", "version": __version__, "state": handlers.state()})
             else:
                 self._reply(404, {"error": "not found"})
 
@@ -138,7 +150,7 @@ class BridgeServer:
         self.port = port
         self._server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(handlers, port, office_origins))
         self._server.daemon_threads = True
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True, name="alisha-bridge")
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True, name="read-aloud-bridge")
 
     def start(self) -> None:
         self._thread.start()

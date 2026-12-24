@@ -1,6 +1,6 @@
-// Alisha Read Aloud: COM add-in for desktop Word and classic Outlook.
-// Adds "Alisha Read Aloud" to the right-click menu (Word text, Outlook message list) and an
-// "Alisha" button to the ribbon. Text goes only to the Alisha app on this PC (127.0.0.1).
+// Read Aloud: COM add-in for desktop Word and classic Outlook.
+// Adds "Read Aloud" to the right-click menu (Word text, Outlook message list) and a
+// "Read Aloud" button to the ribbon. Text goes only to the Read Aloud app on this PC (127.0.0.1).
 //
 // Built with the C# compiler that ships with Windows (.NET Framework 4.x, C# 5): no Visual
 // Studio and no Office interop assemblies needed. Word and Outlook are used through late binding.
@@ -18,15 +18,15 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Alisha Read Aloud Office add-in")]
+[assembly: AssemblyTitle("Read Aloud Office add-in")]
 // AssemblyVersion stays fixed: the COM registration names it. The file and product versions
-// come from alisha/__init__.py through tools/build_office_desktop.ps1 (build/AddinVersion.cs).
+// come from read_aloud/__init__.py through tools/build_office_desktop.ps1 (build/AddinVersion.cs).
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyProduct("Alisha Read Aloud")]
+[assembly: AssemblyProduct("Read Aloud")]
 [assembly: AssemblyCompany("Ankur Vats")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Ankur Vats")]
 
-namespace Alisha.OfficeAddin
+namespace ReadAloud.OfficeAddin
 {
     // Office's add-in interface (from Extensibility.dll), declared here so no extra DLL is needed.
     // It must match the type library exactly: `custom` is a SAFEARRAY of VARIANTs. Without that
@@ -54,11 +54,11 @@ namespace Alisha.OfficeAddin
 
     [ComVisible(true)]
     [Guid("5B0C4E1A-7D2F-4C8B-9A31-6E2D8F4A1C55")]
-    [ProgId("Alisha.OfficeAddin")]
+    [ProgId("ReadAloud.OfficeAddin")]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     public class Connect : IDTExtensibility2, IRibbonExtensibility
     {
-        const string RegistryKey = @"Software\Alisha Read Aloud";
+        const string RegistryKey = @"Software\Read Aloud";
         const int DefaultPort = 47821;
         object app;
         bool isOutlook;
@@ -98,7 +98,7 @@ namespace Alisha.OfficeAddin
 
         static string Group(string tab, string buttons)
         {
-            return "<ribbon><tabs><tab idMso=\"" + tab + "\"><group id=\"AlishaGroup\" label=\"Alisha Read Aloud\">" + buttons +
+            return "<ribbon><tabs><tab idMso=\"" + tab + "\"><group id=\"ReadAloudGroup\" label=\"Read Aloud\">" + buttons +
                    "</group></tab></tabs></ribbon>";
         }
 
@@ -109,30 +109,30 @@ namespace Alisha.OfficeAddin
                                          "ContextMenuHeading", "ContextMenuSpell", "ContextMenuGrammar" })
             {
                 menus.Append("<contextMenu idMso=\"" + menu + "\">" +
-                             Button("AlishaDictate_" + menu, "Alisha Read Aloud", "OnWordSelection", null) + "</contextMenu>");
+                             Button("ReadAloudMenu_" + menu, "Read Aloud", "OnWordSelection", null) + "</contextMenu>");
             }
             return "<customUI xmlns=\"" + Ns + "\">" +
-                   Group("TabHome", Button("AlishaReadSelection", "Read selection", "OnWordSelection", "large") +
-                                    Button("AlishaReadDocument", "Read document", "OnWordDocument", "large") +
-                                    Button("AlishaStop", "Stop", "OnStop", null)) +
+                   Group("TabHome", Button("ReadAloudReadSelection", "Read selection", "OnWordSelection", "large") +
+                                    Button("ReadAloudReadDocument", "Read document", "OnWordDocument", "large") +
+                                    Button("ReadAloudStop", "Stop", "OnStop", null)) +
                    "<contextMenus>" + menus + "</contextMenus></customUI>";
         }
 
         static string OutlookExplorerUi()
         {
             return "<customUI xmlns=\"" + Ns + "\">" +
-                   Group("TabMail", Button("AlishaReadEmail", "Read email", "OnOutlookSelection", "large") +
-                                    Button("AlishaStop", "Stop", "OnStop", null)) +
+                   Group("TabMail", Button("ReadAloudReadEmail", "Read email", "OnOutlookSelection", "large") +
+                                    Button("ReadAloudStop", "Stop", "OnStop", null)) +
                    "<contextMenus><contextMenu idMso=\"ContextMenuMailItem\">" +
-                   Button("AlishaDictateMail", "Alisha Read Aloud", "OnOutlookSelection", null) +
+                   Button("ReadAloudMenuMail", "Read Aloud", "OnOutlookSelection", null) +
                    "</contextMenu></contextMenus></customUI>";
         }
 
         static string InspectorUi(string tab)
         {
             return "<customUI xmlns=\"" + Ns + "\">" +
-                   Group(tab, Button("AlishaReadInspector", "Read aloud", "OnInspector", "large") +
-                              Button("AlishaStop", "Stop", "OnStop", null)) + "</customUI>";
+                   Group(tab, Button("ReadAloudReadInspector", "Read aloud", "OnInspector", "large") +
+                              Button("ReadAloudStop", "Stop", "OnStop", null)) + "</customUI>";
         }
 
         public object GetIcon(object control)
@@ -221,7 +221,7 @@ namespace Alisha.OfficeAddin
             ThreadPool.QueueUserWorkItem(delegate { Send(text, isOutlook ? "outlook" : "word"); });
         }
 
-        // --- Talking to the Alisha app -----------------------------------------------------
+        // --- Talking to the Read Aloud app -----------------------------------------------------
         static int Port()
         {
             using (var key = Registry.CurrentUser.OpenSubKey(RegistryKey))
@@ -264,18 +264,18 @@ namespace Alisha.OfficeAddin
                 {
                     int status = Post("/speak", json);
                     if (status == 200) return;
-                    if (status != 503) { Warn("Alisha refused the text (HTTP " + status + ")."); return; }
+                    if (status != 503) { Warn("Read Aloud refused the text (HTTP " + status + ")."); return; }
                 }
                 catch (WebException)
                 {
-                    if (!started) { started = true; if (!StartAlisha()) { Warn("Alisha is not running. Start Alisha Read Aloud and try again."); return; } }
+                    if (!started) { started = true; if (!StartReadAloud()) { Warn("Read Aloud is not running. Start it and try again."); return; } }
                 }
                 Thread.Sleep(700);   // starting up or loading the voice
             }
-            Warn("Alisha did not respond in time.");
+            Warn("Read Aloud did not respond in time.");
         }
 
-        static bool StartAlisha()
+        static bool StartReadAloud()
         {
             using (var key = Registry.CurrentUser.OpenSubKey(RegistryKey))
             {
@@ -313,7 +313,7 @@ namespace Alisha.OfficeAddin
 
         static void Warn(string message)
         {
-            MessageBox.Show(message, "Alisha Read Aloud", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(message, "Read Aloud", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 

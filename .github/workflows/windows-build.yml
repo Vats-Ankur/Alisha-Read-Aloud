@@ -1,4 +1,4 @@
-# Alisha Read Aloud: Windows build, code signing and release.
+# Read Aloud: Windows build, code signing and release.
 #
 # Every push / pull request: tests, then an unsigned build (app folder, installer, add-ins, extensions).
 # Tag push (v1.2.3):         the same, signed through SignPath (free for open source, certificate by
@@ -6,7 +6,7 @@
 #                            attestation and a draft GitHub Release.
 #
 # Signing happens in two rounds, each approved by hand in SignPath:
-#   1. "app":       Alisha_Read_Aloud.exe and AlishaOfficeAddin.dll (Smart App Control checks the
+#   1. "app":       Read_Aloud.exe and ReadAloudOfficeAddin.dll (Smart App Control checks the
 #                   installed program and the add-in Word loads, not just the installer);
 #   2. "installer": the installer, built around the signed files.
 # Only files built from this repository are signed; bundled third-party libraries are left as
@@ -39,10 +39,10 @@ jobs:
       # Variables (Settings > Secrets and variables > Actions > Variables). Signing is skipped
       # until SIGNPATH_ORGANIZATION_ID is set. The API token is the secret SIGNPATH_API_TOKEN.
       SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-      SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Alisha-Read-Aloud' }}
+      SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Read-Aloud' }}
       SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
       SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
-      APP_DIR: dist\Alisha_Read_Aloud
+      APP_DIR: dist\Read_Aloud
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -51,14 +51,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Read the version (alisha/__init__.py)
+      - name: Read the version (read_aloud/__init__.py)
         id: version
         shell: pwsh
         run: |
-          $v = (Select-String -Path alisha\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          $v = (Select-String -Path read_aloud\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
           "value=$v" >> $env:GITHUB_OUTPUT
           if ($env:GITHUB_REF -like 'refs/tags/v*' -and $env:GITHUB_REF_NAME -ne "v$v") {
-            throw "Tag $env:GITHUB_REF_NAME does not match the app version $v in alisha/__init__.py"
+            throw "Tag $env:GITHUB_REF_NAME does not match the app version $v in read_aloud/__init__.py"
           }
           "Version $v"
 
@@ -76,7 +76,7 @@ jobs:
       - name: Show the file details SignPath checks
         shell: pwsh
         run: |
-          foreach ($f in "$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll") {
+          foreach ($f in "$env:APP_DIR\Read_Aloud.exe", "$env:APP_DIR\ReadAloudOfficeAddin.dll") {
             $i = (Get-Item $f).VersionInfo
             "{0}: product '{1}', version '{2}', company '{3}'" -f (Split-Path $f -Leaf), $i.ProductName, $i.ProductVersion, $i.CompanyName
           }
@@ -87,7 +87,7 @@ jobs:
         shell: pwsh
         run: |
           $d = New-Item -ItemType Directory -Force dist\to-sign-app
-          Copy-Item "$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll" $d
+          Copy-Item "$env:APP_DIR\Read_Aloud.exe", "$env:APP_DIR\ReadAloudOfficeAddin.dll" $d
       - name: Upload the unsigned app files
         if: env.SIGN == 'true'
         id: upload-app
@@ -122,7 +122,7 @@ jobs:
           choco install innosetup --no-progress -y | Out-Null
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) { throw 'ISCC.exe not found' }
-          & $iscc /Qp "/DAppVersion=${{ steps.version.outputs.value }}" installer\alisha.iss
+          & $iscc /Qp "/DAppVersion=${{ steps.version.outputs.value }}" installer\read_aloud.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
 
       # --- Round 2: the installer ---------------------------------------------------------------
@@ -132,7 +132,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unsigned-installer
-          path: dist/Alisha-Read-Aloud-Setup-*.exe
+          path: dist/Read-Aloud-Setup-*.exe
           if-no-files-found: error
       - name: Sign the installer (SignPath, approve the request in SignPath)
         if: env.SIGN == 'true'
@@ -158,7 +158,7 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $files = @("$env:APP_DIR\Alisha_Read_Aloud.exe", "$env:APP_DIR\AlishaOfficeAddin.dll") + (Get-ChildItem dist\Alisha-Read-Aloud-Setup-*.exe).FullName
+          $files = @("$env:APP_DIR\Read_Aloud.exe", "$env:APP_DIR\ReadAloudOfficeAddin.dll") + (Get-ChildItem dist\Read-Aloud-Setup-*.exe).FullName
           $bad = 0
           foreach ($f in $files) {
             $sig = Get-AuthenticodeSignature $f
@@ -171,10 +171,10 @@ jobs:
         shell: pwsh
         run: |
           $out = New-Item -ItemType Directory -Force dist-release
-          Copy-Item dist\Alisha-Read-Aloud-Setup-*.exe $out
-          Compress-Archive -Path "$env:APP_DIR\*" -DestinationPath (Join-Path $out 'Alisha-Read-Aloud-portable.zip')
-          Copy-Item (Join-Path $env:APP_DIR 'AlishaOfficeAddin.dll') $out
-          Copy-Item dist\alisha-extension-*.zip $out
+          Copy-Item dist\Read-Aloud-Setup-*.exe $out
+          Compress-Archive -Path "$env:APP_DIR\*" -DestinationPath (Join-Path $out 'Read-Aloud-portable.zip')
+          Copy-Item (Join-Path $env:APP_DIR 'ReadAloudOfficeAddin.dll') $out
+          Copy-Item dist\read-aloud-extension-*.zip $out
           Copy-Item LICENSE (Join-Path $out 'LICENSE.txt')
           Push-Location $out
           Get-ChildItem -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -Encoding ascii SHA256SUMS.txt
@@ -182,7 +182,7 @@ jobs:
           Get-ChildItem $out | Format-Table Name, Length | Out-String | Write-Host
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Alisha-Read-Aloud-Windows-x64
+          name: Read-Aloud-Windows-x64
           path: dist-release/*
           if-no-files-found: error
 
@@ -206,7 +206,7 @@ jobs:
           if [ -f "$f" ]; then echo "NOTES=$f" >> "$GITHUB_ENV"; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: Alisha-Read-Aloud-Windows-x64
+          name: Read-Aloud-Windows-x64
           path: dist-release
       - name: Attest build provenance
         # GitHub offers attestations for private repositories only on Enterprise plans.
@@ -220,7 +220,7 @@ jobs:
       - name: Publish GitHub Release (draft)
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          name: Alisha Read Aloud ${{ github.ref_name }}
+          name: Read Aloud ${{ github.ref_name }}
           files: dist-release/*
           body_path: ${{ env.NOTES }}
           generate_release_notes: ${{ env.NOTES == '' }}

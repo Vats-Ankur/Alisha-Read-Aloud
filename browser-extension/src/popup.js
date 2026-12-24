@@ -8,10 +8,10 @@ async function refresh() {
   if (reply?.ok) {
     statusBox.className = "ok";
     const state = reply.status.state === "loading" ? "loading the voice" : reply.status.state;
-    statusText.textContent = `Alisha ${reply.status.version} is running (${state}).`;
+    statusText.textContent = `Read Aloud ${reply.status.version} is running (${state}).`;
   } else {
     statusBox.className = "bad";
-    statusText.textContent = "Alisha is not running on this PC.";
+    statusText.textContent = "Read Aloud is not running on this PC.";
   }
 }
 

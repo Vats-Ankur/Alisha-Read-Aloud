@@ -1,5 +1,5 @@
-// Alisha Read Aloud browser extension: adds "Alisha Read Aloud" to the right-click menu
-// and sends the selected text to the Alisha app running on this PC (127.0.0.1 only).
+// Read Aloud browser extension: adds "Read Aloud" to the right-click menu
+// and sends the selected text to the Read Aloud app running on this PC (127.0.0.1 only).
 
 const api = globalThis.browser ?? globalThis.chrome;
 const DEFAULT_PORT = 47821;
@@ -15,20 +15,20 @@ async function post(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (response.status === 503) throw new Error("Alisha is still loading its voice. Try again in a moment.");
-  if (!response.ok) throw new Error(`Alisha refused the request (HTTP ${response.status}).`);
+  if (response.status === 503) throw new Error("Read Aloud is still loading its voice. Try again in a moment.");
+  if (!response.ok) throw new Error(`Read Aloud refused the request (HTTP ${response.status}).`);
   return response.json();
 }
 
 async function showProblem(tabId, message) {
   await api.action.setBadgeBackgroundColor({ color: "#d93025" });
   await api.action.setBadgeText({ text: "!", tabId });
-  await api.action.setTitle({ title: `Alisha Read Aloud: ${message}`, tabId });
+  await api.action.setTitle({ title: `Read Aloud: ${message}`, tabId });
 }
 
 async function clearProblem(tabId) {
   await api.action.setBadgeText({ text: "", tabId });
-  await api.action.setTitle({ title: "Alisha Read Aloud", tabId });
+  await api.action.setTitle({ title: "Read Aloud", tabId });
 }
 
 // Selected text with its line breaks kept (info.selectionText flattens paragraphs).
@@ -66,7 +66,7 @@ async function speak(tab, text, source) {
     await clearProblem(tab?.id);
   } catch (error) {
     const message = error instanceof TypeError
-      ? "Alisha is not running. Start Alisha Read Aloud and try again."
+      ? "Read Aloud is not running. Start it and try again."
       : error.message;
     await showProblem(tab?.id, message);
   }
@@ -74,9 +74,9 @@ async function speak(tab, text, source) {
 
 function createMenus() {
   api.contextMenus.removeAll(() => {
-    api.contextMenus.create({ id: "alisha-selection", title: "Alisha Read Aloud", contexts: ["selection"] });
-    api.contextMenus.create({ id: "alisha-page", title: "Alisha: read this page", contexts: ["page"] });
-    api.contextMenus.create({ id: "alisha-stop", title: "Alisha: stop reading", contexts: ["page", "selection"] });
+    api.contextMenus.create({ id: "read-aloud-selection", title: "Read Aloud", contexts: ["selection"] });
+    api.contextMenus.create({ id: "read-aloud-page", title: "Read Aloud: read this page", contexts: ["page"] });
+    api.contextMenus.create({ id: "read-aloud-stop", title: "Read Aloud: stop reading", contexts: ["page", "selection"] });
   });
 }
 
@@ -84,15 +84,15 @@ api.runtime.onInstalled.addListener(createMenus);
 api.runtime.onStartup?.addListener(createMenus);
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === "alisha-selection") {
+  if (info.menuItemId === "read-aloud-selection") {
     await speak(tab, await selectedText(tab, info), "browser");
-  } else if (info.menuItemId === "alisha-page") {
+  } else if (info.menuItemId === "read-aloud-page") {
     try {
       await speak(tab, await pageText(tab), "browser-page");
     } catch (_) {
       await showProblem(tab?.id, "This page cannot be read by extensions.");
     }
-  } else if (info.menuItemId === "alisha-stop") {
+  } else if (info.menuItemId === "read-aloud-stop") {
     post("/control", { action: "stop" }).catch(() => {});
   }
 });

@@ -242,7 +242,7 @@ class HotkeyThread(threading.Thread):
     """Registers a system-wide hotkey and calls on_press (from this thread) when it is pressed."""
 
     def __init__(self, hotkey: str, on_press: Callable[[], None], on_fail: Callable[[str], None]):
-        super().__init__(daemon=True, name="alisha-hotkey")
+        super().__init__(daemon=True, name="read-aloud-hotkey")
         self.hotkey, self.on_press, self.on_fail = hotkey, on_press, on_fail
         self._thread_id = 0
 

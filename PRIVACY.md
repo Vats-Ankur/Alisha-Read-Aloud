@@ -1,11 +1,11 @@
 # Privacy policy
 
-Alisha Read Aloud reads text aloud on your own PC. It has no account, no analytics and no telemetry,
+Read Aloud reads text aloud on your own PC. It has no account, no analytics and no telemetry,
 and it never sends the text you read to anyone.
 
 ## Network connections
 
-Alisha connects to the internet only when you ask it to:
+Read Aloud connects to the internet only when you ask it to:
 
 | When | Where | What is sent |
 |---|---|---|
@@ -19,9 +19,9 @@ Everything else stays on your PC:
 - Smart punctuation talks only to Ollama on your own PC (`127.0.0.1:11434`).
 - Logs stay on your PC and record text lengths, never the text itself.
 
-## Removing Alisha
+## Removing Read Aloud
 
 Uninstall it from *Settings > Apps > Installed apps*. The uninstaller removes the File Explorer menu
 entry and the Word/Outlook add-in registration as well.
 
-Questions: open an issue at https://github.com/Vats-Ankur/Alisha-Read-Aloud/issues.
+Questions: open an issue at https://github.com/Vats-Ankur/Read-Aloud/issues.

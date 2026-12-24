@@ -1,10 +1,10 @@
-# Text-to-speech handoff: how Alisha speaks (for DocuVoice)
+# Text-to-speech handoff: how Read Aloud speaks (for DocuVoice)
 
-This document describes every text-to-speech detail in **Alisha**, an offline Windows app that reads selected text aloud. It was written so that another app, **DocuVoice**, can use the same voice and the same rules.
-You don't need to have seen Alisha to use it. All values come from Alisha's source code as of 2026-12-20:
-`alisha/text_prep.py`, `alisha/engine.py`, `alisha/reader.py`, `tools/download_models.py` and `tools/make_voice_samples.py`.
+This document describes every text-to-speech detail in **Read Aloud**, an offline Windows app that reads selected text aloud. It was written so that another app, **DocuVoice**, can use the same voice and the same rules.
+You don't need to have seen Read Aloud to use it. All values come from Read Aloud's source code as of 2026-12-20:
+`read_aloud/text_prep.py`, `read_aloud/engine.py`, `read_aloud/reader.py`, `tools/download_models.py` and `tools/make_voice_samples.py`.
 
-**In one paragraph:** Alisha uses the open **Kokoro-82M** voice model in ONNX format. It runs locally through **ONNX Runtime**, using the **kokoro-onnx** Python library, with **espeak-ng** turning words into sounds (phonemes). The default voice is **af_heart** (American female). Before speaking, plain rules (no AI) clean the text and split it into sentences. Each sentence gets its own pause length, so the reading sounds human instead of robotic. Speech is made a few sentences ahead while the current one plays. The first sentence starts in about 0.4 s, and on a CPU the voice runs about 7× faster than real time.
+**In one paragraph:** Read Aloud uses the open **Kokoro-82M** voice model in ONNX format. It runs locally through **ONNX Runtime**, using the **kokoro-onnx** Python library, with **espeak-ng** turning words into sounds (phonemes). The default voice is **af_heart** (American female). Before speaking, plain rules (no AI) clean the text and split it into sentences. Each sentence gets its own pause length, so the reading sounds human instead of robotic. Speech is made a few sentences ahead while the current one plays. The first sentence starts in about 0.4 s, and on a CPU the voice runs about 7× faster than real time.
 
 ---
 
@@ -19,14 +19,14 @@ You don't need to have seen Alisha to use it. All values come from Alisha's sour
 | File list and checksums API | `https://huggingface.co/api/models/onnx-community/Kokoro-82M-v1.0-ONNX/revision/<rev>?blobs=true` (each file's `lfs.sha256`) |
 | Download URL pattern | `https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/<rev>/<path>` |
 
-### Files Alisha uses
+### Files Read Aloud uses
 
 | Repo path | Saved locally as | Size (bytes) | SHA-256 |
 |---|---|---|---|
 | `onnx/model.onnx` (full precision, fp32) | `models/kokoro-v1.0.onnx` | 325,532,232 | `8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb` |
 | `voices/af_heart.bin` (default voice) | `models/voices/af_heart.bin` | 522,240 | `d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b` |
 
-Alisha also downloads the other English female voices, each 522,240 bytes:
+Read Aloud also downloads the other English female voices, each 522,240 bytes:
 - American: `af_alloy`, `af_aoede`, `af_bella`, `af_jessica`, `af_kore`, `af_nicole`, `af_nova`, `af_river`, `af_sarah`, `af_sky`
 - British: `bf_alice`, `bf_emma`, `bf_isabella`, `bf_lily`
 - Hindi: `hf_alpha`, `hf_beta`
@@ -41,7 +41,7 @@ Each one's checksum comes from the API above. The model plus 17 voices come to a
 
 Pinning the revision means the same bytes are fetched every time.
 
-**Smaller model variants in the same repo** (Alisha didn't test these):
+**Smaller model variants in the same repo** (Read Aloud didn't test these):
 
 | File | Size |
 |---|---|
@@ -62,7 +62,7 @@ The Kokoro weights themselves are Apache-2.0. DocuVoice's Piper runtime probably
 
 ## 2. Runtime and libraries
 
-Python 3.12.10, Windows 11 x64. Versions installed in Alisha's `.venv`:
+Python 3.12.10, Windows 11 x64. Versions installed in Read Aloud's `.venv`:
 
 | Package | Version | Role |
 |---|---|---|
@@ -82,7 +82,7 @@ python -m pip install kokoro-onnx==0.6.1 onnxruntime==1.32.0 numpy soundfile sou
 
 (`phonemizer` and `espeakng-loader` are installed automatically as dependencies of `kokoro-onnx`.)
 
-**GPU (not tested yet):** Alisha asks for these execution providers in order: `CUDAExecutionProvider`, `DmlExecutionProvider`, `CPUExecutionProvider`. It uses whichever is installed.
+**GPU (not tested yet):** Read Aloud asks for these execution providers in order: `CUDAExecutionProvider`, `DmlExecutionProvider`, `CPUExecutionProvider`. It uses whichever is installed.
 - CUDA needs the `onnxruntime-gpu` package instead of `onnxruntime`.
 - DirectML (AMD, Intel and NVIDIA GPUs on Windows) needs `onnxruntime-directml`.
 
@@ -101,7 +101,7 @@ With only `onnxruntime`, the CPU is used, and it is already fast enough (section
 | Call | `audio, rate = kokoro.create(text, voice=voice, speed=speed, lang=lang)`. `rate` is always 24000 |
 
 ### Packing the voice files for kokoro-onnx
-The Hugging Face voice files are **raw float32 arrays with no header**: 522,240 bytes = 130,560 floats = **510 × 1 × 256**. kokoro-onnx instead expects one NumPy **`.npz`** file holding all voices, keyed by name. Alisha builds it once, and rebuilds it if any `.bin` file is newer than the pack:
+The Hugging Face voice files are **raw float32 arrays with no header**: 522,240 bytes = 130,560 floats = **510 × 1 × 256**. kokoro-onnx instead expects one NumPy **`.npz`** file holding all voices, keyed by name. Read Aloud builds it once, and rebuilds it if any `.bin` file is newer than the pack:
 
 ```python
 styles = {b.stem: np.fromfile(b, dtype=np.float32).reshape(-1, 1, 256)
@@ -118,7 +118,7 @@ kokoro = Kokoro.from_session(session, "models/voices-en.npz")
 
 kokoro-onnx 0.6.1 handles both names this model's input can have: `tokens` in older exports, `input_ids` in this one.
 
-### Voice blending and mood presets (planned, not built in Alisha yet)
+### Voice blending and mood presets (planned, not built in Read Aloud yet)
 A voice is a style array, and `create()` also accepts a NumPy array as `voice`. Two voices can therefore be blended:
 
 ```python
@@ -144,7 +144,7 @@ Planned mood presets, from measuring each clip's pitch, pace and loudness:
 
 ---
 
-## 4. Text preparation rules (`alisha/text_prep.py`)
+## 4. Text preparation rules (`read_aloud/text_prep.py`)
 
 The voice reads exactly what it gets, so natural pauses depend on clean, punctuated input. `prepare(raw)` returns a list of `Segment(text, pause, kind, paragraph)`. Each segment is one call to `kokoro.create()`, followed by `pause` seconds of silence. The full source is in **Appendix A**: copy it as-is.
 
@@ -256,7 +256,7 @@ Output (7 segments):
 | 5 | Check the logs daily. | 0.45 |
 | 6 | Rotate the keys. | 0.75 |
 
-Alisha's tests (`tests/test_text_prep.py`, 11 tests) cover:
+Read Aloud's tests (`tests/test_text_prep.py`, 11 tests) cover:
 - joining broken PDF lines
 - abbreviations
 - initials
@@ -270,10 +270,10 @@ Alisha's tests (`tests/test_text_prep.py`, 11 tests) cover:
 
 ---
 
-## 5. Playback design (`alisha/engine.py`, `alisha/reader.py`)
+## 5. Playback design (`read_aloud/engine.py`, `read_aloud/reader.py`)
 
 ### 5.1 Trimming silence
-Kokoro adds its own silence before and after each clip. Alisha cuts it away so that only the pause table decides the rhythm:
+Kokoro adds its own silence before and after each clip. Read Aloud cuts it away so that only the pause table decides the rhythm:
 - Find the first and last sample where `|sample| > 0.01`.
 - Keep **30 ms** of margin on each side.
 - If nothing is above the threshold, return an empty clip.
@@ -294,7 +294,7 @@ All three react within about 50 ms.
 States: `idle`, `reading`, `paused`. Errors in either thread are reported through a callback instead of hanging.
 
 ### 5.4 Warm-up
-On startup, after loading the model, Alisha speaks `"Ready."` once without playing it. This takes the one-time slowness of the first inference away from the user's first real reading.
+On startup, after loading the model, Read Aloud speaks `"Ready."` once without playing it. This takes the one-time slowness of the first inference away from the user's first real reading.
 
 ### 5.5 Measured performance
 Measured on an Intel i9-14900KF (24 cores), 64 GB RAM, CPU only (`CPUExecutionProvider`):
@@ -318,7 +318,7 @@ Measured on an Intel i9-14900KF (24 cores), 64 GB RAM, CPU only (`CPUExecutionPr
    ```
    This happened with soundfile 0.14.0 / libsndfile 1.2.2. WAV writes were never affected.
 2. **The phonemizer warns `words count mismatch on 100.0% of the lines (1/1)` for every sentence.** The warning is harmless and the audio is correct. Silence it with `logging.getLogger("phonemizer").setLevel(logging.ERROR)`.
-3. **Detecting text selection by the I-beam cursor fails.** Alisha first showed its floating button only when the pointer at mouse-down was the standard I-beam (`LoadCursor(NULL, IDC_IBEAM)` compared with `GetCursorInfo().hCursor`). That never matched in **Chrome** (window class `Chrome_WidgetWin_1`) or **Foxit** (`classFoxitReader`), because they and custom pointer schemes use their own cursor handles. Alisha now treats either of these as a selection:
+3. **Detecting text selection by the I-beam cursor fails.** Read Aloud first showed its floating button only when the pointer at mouse-down was the standard I-beam (`LoadCursor(NULL, IDC_IBEAM)` compared with `GetCursorInfo().hCursor`). That never matched in **Chrome** (window class `Chrome_WidgetWin_1`) or **Foxit** (`classFoxitReader`), because they and custom pointer schemes use their own cursor handles. Read Aloud now treats either of these as a selection:
    - a drag of more than 10 px lasting more than 120 ms, inside a window that didn't move, or
    - a double-click.
 
@@ -334,7 +334,7 @@ Measured on an Intel i9-14900KF (24 cores), 64 GB RAM, CPU only (`CPUExecutionPr
 Save Appendix A as `text_prep.py` and this file as `kokoro_speak.py` in the same folder. Put the model in `models/kokoro-v1.0.onnx` and at least `models/voices/af_heart.bin` (section 1).
 
 ```python
-"""kokoro_speak.py - read a paragraph aloud with Alisha's voice and rules.
+"""kokoro_speak.py - read a paragraph aloud's voice and rules.
 
 Usage:  python kokoro_speak.py [models_dir] [out.wav]
 Needs:  pip install kokoro-onnx==0.6.1 onnxruntime==1.32.0 numpy soundfile sounddevice
@@ -378,7 +378,7 @@ kokoro = Kokoro.from_session(session, str(voice_pack(MODELS)))
 lang = "en-gb" if VOICE.startswith("b") else "en-us"
 
 text = """Getting Started
-Select any text, e.g. a paragraph from a PDF, and Alisha reads it aloud. She pauses
+Select any text, e.g. a paragraph from a PDF, and Read Aloud speaks it. It pauses
 at commas, stops at full stops, and takes a breath between paragraphs.
 
 Does it sound natural? Try it with your own documents!"""

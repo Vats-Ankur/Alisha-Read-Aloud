@@ -10,8 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from alisha.config import PROJECT_ROOT  # noqa: E402
-from alisha.models import REPO, REVISION, download  # noqa: E402
+from read_aloud.config import PROJECT_ROOT  # noqa: E402
+from read_aloud.models import REPO, REVISION, download  # noqa: E402
 
 if __name__ == "__main__":
     target = PROJECT_ROOT / "models"

@@ -10,7 +10,7 @@ import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
 
-log = logging.getLogger("alisha")
+log = logging.getLogger("read_aloud")
 SAMPLE_RATE = 24000
 # CUDA is used when the onnxruntime-gpu package is installed. DirectML is left out on purpose:
 # it cannot run Kokoro's ConvTranspose layers (tested with onnxruntime-directml 1.24.4).
