@@ -8,7 +8,16 @@ There is no cloud service, no account and no API key.
 
 ## Ways to use it
 
-| Where | How |
+> [!IMPORTANT]
+> **You need the Read Aloud app for everything below.** The browser extensions, the Word and Outlook add-ins
+> and the File Explorer menu are **not standalone**. They only send text to the Read Aloud Windows app, which
+> does the reading. The app must be **installed and running** on the same PC (look for its icon in the system tray).
+>
+> 1. Install the app from the [releases page](https://github.com/Vats-Ankur/Read-Aloud/releases).
+> 2. Start it, and let it download its voice model the first time. To have it always ready, let it start when you sign in to Windows.
+> 3. Then add the browser extension or Office add-in you want.
+
+| Where (with the app running) | How |
 |---|---|
 | Any app | Select text, then click the purple **🔊 Read Aloud** button that appears, or press **Ctrl+Alt+A** |
 | Chrome, Edge, Brave, Firefox | Right-click selected text and choose **Read Aloud**, or **Read Aloud: read this page** |
@@ -55,6 +64,8 @@ python -m venv .venv
 | Installer | `ISCC.exe installer\read_aloud.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)) | `dist\Read-Aloud-Setup-<version>.exe` |
 
 ### Installing the parts on your PC (from source)
+
+Each part below needs the Read Aloud app running on the same PC; none of them reads text by itself.
 
 - **File Explorer menu and Word/Outlook add-in:** run `tools\register_windows.ps1`. Add `-Autostart` to start Read Aloud when you sign in, or `-Unregister` to remove everything. No administrator rights are needed. Close Word and Outlook first.
 - **Chrome, Edge or Brave:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked**, and choose `dist\extension-chromium`.
