@@ -64,7 +64,7 @@ python -m venv .venv
 ### Notes
 
 - **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. On the CPU, speech is made about 7× faster than real time.
-- **Code signing:** Windows Smart App Control blocks unsigned programs, including the Office add-in inside Word. Releases are built and signed by GitHub Actions with Azure Artifact Signing: see [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md).
+- **Code signing:** Windows Smart App Control blocks unsigned programs, including the Office add-in inside Word. Current releases are not signed yet; see the [code signing policy](#code-signing-policy) and [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md).
 
 ## Project layout
 
@@ -88,16 +88,17 @@ python -m venv .venv
 
 ## Code signing policy
 
-Windows releases are signed so that Windows (including Smart App Control) can verify they come from
-this project and were not changed.
+**Status: releases are not code-signed yet.** The project plans to sign its Windows releases through
+SignPath Foundation, subject to its approval, so that Windows (including Smart App Control) can verify
+they come from this project and were not changed. The policy below applies to signed releases:
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 - **Committers and reviewers:** [Ankur Vats](https://github.com/Vats-Ankur)
 - **Approvers:** [Ankur Vats](https://github.com/Vats-Ankur)
 
-Only files built from this repository by GitHub Actions are signed (`Alisha_Read_Aloud.exe`,
-`AlishaOfficeAddin.dll` and the installer). Every signing request is approved by hand. Third-party
+Only files built from this repository by GitHub Actions will be signed (`Alisha_Read_Aloud.exe`,
+`AlishaOfficeAddin.dll` and the installer). Every signing request must be approved by hand. Third-party
 libraries bundled with the app keep their own publishers' signatures, or none.
 See [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md) for how releases are built and signed.
 
