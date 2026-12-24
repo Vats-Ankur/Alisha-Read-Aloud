@@ -98,7 +98,7 @@ def build() -> str:
     add(f'<text x="42" y="80" font-family="{FONT}" font-size="16" fill="#6B6B78">Every box runs on your own PC. No account, no API key, nothing sent to the cloud.</text>')
 
     # 1. entry points
-    frame(40, 130, 340, 600, "1 · Where you start")
+    frame(40, 130, 340, 600, "1 · Where you start (not standalone)")
     starts = [
         ("Any Windows app", ["floating button after you select,", "or the Ctrl+Alt+A hotkey"]),
         ("Browser extension", ["right-click › Read Aloud", "Chrome · Edge · Brave · Firefox"]),
@@ -116,8 +116,11 @@ def build() -> str:
     for y, ey in zip(ys[1:], (452, 474, 498, 520)):
         curve(354, y + 49, 470, ey)
 
+    # the entry points only pass text on
+    sticky(440, 610, 300, 118, ORANGE, "App required", ["Extensions, add-ins and menus", "only send text. Without the app", "running, nothing is read."], -0.7)
+
     # 2. the app
-    frame(790, 130, 770, 470, "2 · Read Aloud app (lives in the system tray)")
+    frame(790, 130, 770, 470, "2 · Read Aloud app: must be installed and running (system tray)")
     sticky(826, 176, 216, 118, PINK, "Text clean-up", ["natural pauses, PDF line", "joins, headings, bullets,", "abbreviations, links"], -0.8)
     sticky(1072, 176, 216, 118, GREEN, "Smart punctuation", ["optional: adds missing", "full stops and commas", "(words never change)"], 0.7, dashed=True)
     sticky(1318, 176, 216, 118, VIOLET, "Kokoro voice", ["Kokoro-82M on ONNX", "Runtime + espeak-ng,", "voice af_heart, 24 kHz"], -0.6)

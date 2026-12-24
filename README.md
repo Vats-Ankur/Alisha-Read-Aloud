@@ -37,7 +37,7 @@ The mini player shows the sentence being read, with pause, next sentence, stop a
 
 ## How the pieces connect
 
-<p align="center"><img src="assets/architecture.png" alt="Architecture: entry points send text over a local bridge to the Read Aloud app, which cleans it, optionally punctuates it with Ollama, voices it with Kokoro and plays it" width="100%"></p>
+<p align="center"><img src="assets/architecture.png" alt="Architecture: entry points send text over a local bridge to the Read Aloud app, which cleans it, optionally punctuates it with Ollama, voices it with Kokoro and plays it. The entry points are not standalone: the app must be installed and running" width="100%"></p>
 
 <sub>Drawn by `tools/make_diagram.py`; edit that file and rerun it to update the picture.</sub>
 
