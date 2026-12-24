@@ -86,6 +86,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           .\tools\register_windows.ps1 -Exe "$env:APP_DIR\Read_Aloud.exe"
+          # The runner is an administrator, and .NET ignores per-user COM classes in elevated
+          # processes, so try the very same entries machine-wide.
+          $clsid = (Get-Item 'HKCU:\Software\Classes\ReadAloud.OfficeAddin\CLSID').GetValue('')
+          reg copy "HKCU\Software\Classes\CLSID\$clsid" "HKLM\Software\Classes\CLSID\$clsid" /s /f
           $addin = New-Object -ComObject ReadAloud.OfficeAddin
           $xml = $addin.GetCustomUI('Microsoft.Word.Document')
           if ($xml -notmatch 'label="Read Aloud"') { throw 'The ribbon does not show the Read Aloud group.' }
