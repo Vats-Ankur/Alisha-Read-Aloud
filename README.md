@@ -28,7 +28,21 @@ There is no cloud service, no account and no API key.
 
 The mini player shows the sentence being read, with pause, next sentence, stop and speed controls.
 
-### Features
+## PC requirements
+
+**No graphics card (GPU) is needed.** Read Aloud runs on the processor.
+
+| | Minimum | Recommended |
+|---|---|---|
+| Windows | Windows 10 (version 1809), 64-bit | Windows 11, 64-bit |
+| Processor | 2 cores (expect pauses between sentences) | 4 or more cores |
+| Memory | 4 GB (may be tight) | 8 GB or more |
+| Free disk space | 1 GB | 2 GB |
+| Internet | Once, to download the voice (about 330 MB) | Same |
+
+The processor and memory figures are estimates from tests with limited cores, not from trials on old PCs. Windows 7, Windows 8 and 32-bit Windows are not supported.
+
+## Features
 
 - **Human-like reading.** Read Aloud pauses naturally at commas, full stops, questions, bullets, headings and paragraphs. It also repairs text copied from PDFs: lines broken mid-sentence and words split with a hyphen.
 - **17 voices** (American, British and Hindi-accented English). The default is `af_heart`.
@@ -74,7 +88,7 @@ Each part below needs the Read Aloud app running on the same PC; none of them re
 
 ### Notes
 
-- **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. On the CPU, speech is made about 7× faster than real time.
+- **GPU:** the app uses CUDA when `onnxruntime-gpu` is installed, and falls back to the CPU otherwise. DirectML can't run Kokoro's ConvTranspose layers, so it isn't used. The installer version always uses the CPU. A fast desktop CPU makes speech about 6× faster than real time; old or low-power PCs are much slower (see [PC requirements](#pc-requirements)).
 - **Code signing:** Windows Smart App Control blocks unsigned programs, including the Office add-in inside Word. Current releases are not signed yet; see the [code signing policy](#code-signing-policy) and [docs/PUBLISHING_WINDOWS.md](docs/PUBLISHING_WINDOWS.md).
 
 ## Project layout
